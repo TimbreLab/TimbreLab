@@ -104,7 +104,7 @@ input[type=color]{height:44px;padding:4px}
 <div id="mlist" class="pads"></div><p id="mst" role="status"></p></div>
 <div class="card" id="medit" hidden><h2>Configurar quadrado</h2><div class="grid">
 <label>Nome<input id="mname" maxlength="20"></label><label>Cor<input id="mcolor" type="color"></label>
-<label>Tipo<select id="mtype"><option value="preset">Preset da MK-300</option><option value="cc">Control Change (CC)</option><option value="pc">Program Change (PC) direto</option></select></label>
+<label>Tipo<select id="mtype"><option value="preset">Preset da pedaleira</option><option value="cc">Control Change (CC)</option><option value="pc">Program Change (PC) direto</option></select></label>
 <label><span id="mnlab">Número</span><input id="mnum" type="number"></label><label id="mvbox">Valor ao ligar, de 0 a 127<input id="mval" type="number" min="0" max="127"></label><label id="mvbox2">Valor ao desligar, de 0 a 127<input id="mval2" type="number" min="0" max="127" placeholder="Vazio: não alterna"></label></div>
 <p class="bar"><button id="msave" class="pri">Salvar quadrado</button><button id="mcancel">Cancelar</button><button id="mdel">Excluir</button></p></div>
 <details class="card"><summary>Porta MIDI, para CC e PC</summary><p class="mut">Se a pedaleira não responder pelo USB, escolha a porta de uma interface ligada ao MIDI IN.</p>
@@ -785,12 +785,14 @@ function mSend(status,data,texto){
 }
 const mTipos={preset:{lo:1,hi:160,lab:'Número do preset, de 1 a 160'},cc:{lo:0,hi:127,lab:'CC, de 0 a 127'},pc:{lo:0,hi:127,lab:'PC, de 0 a 127'}};
 const mOk=c=>c&&mTipos[c.tipo]&&Number.isInteger(c.num)&&c.num>=mTipos[c.tipo].lo&&c.num<=mTipos[c.tipo].hi&&/^#[0-9a-f]{6}$/i.test(c.cor);
+const mKey=(()=>{const h=location.hash.slice(1),v=['mk300','bb','a2s','a2g'].includes(h)?h:store.get('pedal');return ['bb','a2s','a2g'].includes(v)?'midipads_'+v:'midipads'})();
+if(mKey!=='midipads'){const n=mKey.endsWith('bb')?80:300;mTipos.preset.hi=n;mTipos.preset.lab='Número do preset, de 1 a '+n}
 function mBotoes(){
   const ler=k=>{try{const l=JSON.parse(store.get(k));return Array.isArray(l)?l:null}catch(e){return null}};
-  return ler('midipads')?.filter(mOk)||(ler('midicc')||[]).map(c=>({nome:c.nome,cor:'#0077ff',tipo:'cc',num:c.cc,val:c.val})).filter(mOk);
+  return ler(mKey)?.filter(mOk)||(mKey==='midipads'&&ler('midicc')||[]).map(c=>({nome:c.nome,cor:'#0077ff',tipo:'cc',num:c.cc,val:c.val})).filter(mOk);
 }
 let mcmds=mBotoes(),mEdit=-1,mDrag=null;
-const mStore=()=>store.set('midipads',JSON.stringify(mcmds));
+const mStore=()=>store.set(mKey,JSON.stringify(mcmds));
 /* botões que alternam: quais estão ligados (a pedaleira não informa o estado, então não é salvo) */
 const mOn=new WeakSet();
 const mAlterna=c=>c.tipo==='cc'&&Number.isInteger(c.val2)&&c.val2>=0&&c.val2<=127;
@@ -806,6 +808,7 @@ async function mRun(c){
     if(dirty&&!await ask('Há mudanças não gravadas. Se a pedaleira trocar de preset, elas serão perdidas. Enviar?','Enviar'))return;
     return mSend(0xC0,[c.num],'PC '+c.num);
   }
+  if(mKey!=='midipads'){await loadPreset(c.num-1);return mSay('Preset '+c.num+': veja o estado na aba Pedaleira.')}
   if(via!=='usb')return mSay('Conecte por USB na aba Pedaleira.');
   mSay('Carregando preset '+c.num+'...');
   await loadPreset(c.num-1);
@@ -1129,6 +1132,23 @@ $('rec').onclick=async()=>{
 </script><style>[hidden]{display:none!important}</style>
 <script>
 /* Ampero II: só o que a tabela MIDI da Hotone permite */
+function extras(model,get,set){
+  mRender();
+  const tab=id=>{const sec=$(id);for(const c of sec.children)c.hidden=true;const card=el('div',undefined,'card');sec.append(card);return card};
+  const cap=tab('cap');
+  cap.append(el('h2','Capturas'),el('p',model==='bb'?'Este app ainda não conhece o protocolo de envio de capturas da Black Box. Use o programa do fabricante.':'A Ampero não recebe arquivos .nam por este app. Para capturar um amp ou pedal, procure Sound Clone no menu Global da pedaleira. IRs são enviados pelo editor da Hotone no computador.','mut'));
+  const lib=tab('lib'),key='lib_'+model,list=el('div');
+  const read=()=>{try{const l=JSON.parse(store.get(key));return Array.isArray(l)?l:[]}catch(e){return []}};
+  const write=l=>{store.set(key,JSON.stringify(l));draw()};
+  const btn=(t,f,c)=>{const b=el('button',t,c);b.onclick=f;return b};
+  function draw(){list.textContent='';read().forEach((t,i)=>{const row=el('div',undefined,'row');
+    row.append(el('span',t.nome||'Sem nome'),btn('Usar',()=>{if(set(t))document.querySelector('[data-t=con]').click()}),btn('Excluir',async()=>{if(await ask('Excluir este timbre?','Excluir'))write(read().filter((_,j)=>j!==i))}));list.append(row)})}
+  const imp=el('input');imp.type='file';imp.accept='.json';
+  imp.onchange=async()=>{try{const l=[].concat(JSON.parse(await imp.files[0].text())).filter(t=>t&&(model==='bb'?Array.isArray(t.chain):Array.isArray(t.s)&&t.s.length===12&&Array.isArray(t.q)));write(read().concat(l))}catch(e){alert('Arquivo inválido.')}};
+  const lab=el('label','Importar');lab.append(imp);
+  lib.append(el('h2','Meus timbres'),el('p','Guardados neste navegador, não na pedaleira.','mut'),btn('Salvar timbre atual',()=>write([...read(),JSON.parse(JSON.stringify(get()))]),'pri'),list,btn('Exportar todos',()=>download(read(),'timbres_'+model+'.json')),lab);
+  draw();
+}
 function ampero(model){
   const stage=model==='a2g',per=stage?5:3,TOT=300,key='amp_'+model,pad=n=>String(n).padStart(2,'0');
   const label=n=>stage?'P'+pad(Math.floor(n/per)+1)+'-'+(n%per+1):'A'+pad(Math.floor(n/per))+'-'+(n%per+1);
@@ -1143,8 +1163,7 @@ function ampero(model){
   const cc=(n,v)=>{if(!out)return;const first=!waiting.has(n);waiting.set(n,v);if(first)queue(async()=>{const x=waiting.get(n);waiting.delete(n);out.send([0xB0,n,x]);await wait(20)}).catch(e=>st('Falha no envio: '+e.message))};
   $('sub').textContent='para Ampero II '+(stage?'Stage':'Stomp');
   $('sub').closest('main').querySelector(':scope>p.mut').textContent='Controle por USB MIDI. Trocar de modelo, reordenar e editar todos os parâmetros não está na tabela MIDI da Hotone: faça na pedaleira e salve por ela.';
-  for(const t of ['midi','cap','lib','ia'])document.querySelector('nav [data-t='+t+']').hidden=true;
-  $('con').querySelector('.card p.mut').textContent='Use Chrome ou Edge no computador ou Android (cabo OTG).';
+    $('con').querySelector('.card p.mut').textContent='Use Chrome ou Edge no computador ou Android (cabo OTG).';
   for(const id of ['bt','pin','usbread','scan','demo'])$(id).hidden=true;
   $('pin').previousElementSibling.hidden=true;
   $('usb').onclick=async()=>{
@@ -1169,7 +1188,7 @@ function ampero(model){
     IDS.forEach((id,i)=>{const s=cur.s[i],node=el('div',undefined,'node'+(s.on?'':' off')),name=el('div',undefined,'name'),m=el('select');
       node.style.setProperty('--c',COR[s.m]);m.setAttribute('aria-label','Módulo do slot '+id);
       for(const k in COR)m.append(el('option',k));m.value=s.m;m.onchange=()=>{s.m=m.value;keep();draw()};
-      name.append(el('b',id),m);
+      name.append(el('b',id),m);if(s.ajuste)name.append(el('span',s.ajuste));
       const pw=btn(s.on?'Ligado':'Desligado',()=>{s.on=!s.on;send([0xB0,48+i,s.on?127:0]);keep();draw()},'pw'+(s.on?' lit':''));
       pw.setAttribute('aria-label','Ligar ou desligar '+id);pw.setAttribute('aria-pressed',s.on);node.append(name,pw);sig.append(node)});
     const ed=el('div',undefined,'blk'),ks=el('div',undefined,'ctls');
@@ -1181,9 +1200,25 @@ function ampero(model){
     const row=el('div',undefined,'bar');
     for(let i=1;i<=per;i++)row.append(btn('Cena '+i,()=>{cur.scene=i;send([0xB0,25,i]);keep();draw()},cur.scene===i?'pri':''));
     let tun=false;row.append(btn('Tap tempo',()=>send([0xB0,76,127])),btn('Afinador',()=>{tun=!tun;send([0xB0,60,tun?127:0])}));
-    box.append(el('h2',label(db.slot)+' '+cur.nome),nome,row,el('p','A tela não lê o estado da pedaleira: mostra o que você ajustou aqui. Os knobs Rápido 1 a 3 seguem os Quick Access Para do patch.','mut'),sig,ed);
+    box.append(el('h2',label(db.slot)+' '+cur.nome),nome,row,el('p',cur.dicas||'','mut'),el('p','A tela não lê o estado da pedaleira: mostra o que você ajustou aqui. Os knobs Rápido 1 a 3 seguem os Quick Access Para do patch.','mut'),sig,ed);
   }
   draw();paintDial();
+  extras(model,()=>cur,t=>{cur=JSON.parse(JSON.stringify(t));keep();cur.s.forEach((x,i)=>send([0xB0,48+i,x.on?127:0]));draw();paintDial();return true});
+  $('result').hidden=true;
+  $('gen').onclick=async()=>{
+    const k=$('key').value.trim(),g=$('genst');if(!k){g.textContent='Cole sua chave do Gemini primeiro.';return}
+    if(!await ask('A IA vai substituir os slots na tela e ligar ou desligar os da pedaleira. Continuar?','Continuar'))return;
+    $('gen').disabled=true;g.textContent='Criando...';
+    const prompt='Monte um timbre para a Hotone Ampero II '+(stage?'Stage':'Stomp')+'. Use os slots A1 a A6, em ordem de sinal. modulo deve ser um destes: '+Object.keys(COR).join(', ')+'. ajuste é uma frase curta com o tipo de efeito e valores para configurar à mão.\nResponda só JSON: {"nome":"","dicas":"texto curto","slots":[{"slot":"A1","modulo":"DRV","on":true,"ajuste":""}]}\n'+['guitar','pickups','out','style','wish'].map(id=>id+': '+$(id).value).join('\n');
+    try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+$('model').value+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+      const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'erro '+r.status);
+      const t=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''));if(!Array.isArray(t.slots))throw new Error('a IA não devolveu um timbre válido');
+      cur.nome=String(t.nome||'').slice(0,20);cur.dicas=String(t.dicas||'');
+      cur.s=IDS.map(id=>{const x=t.slots.find(y=>y?.slot===id);return x&&Object.hasOwn(COR,x.modulo)?{m:x.modulo,on:!!x.on,ajuste:String(x.ajuste||'')}:{m:'Vazio',on:false}});
+      keep();cur.s.forEach((x,i)=>send([0xB0,48+i,x.on?127:0]));draw();paintDial();g.textContent='';document.querySelector('[data-t=con]').click();
+    }catch(e){g.textContent='Falha: '+e.message}
+    $('gen').disabled=false;
+  };
 }
 </script>
 <script>
@@ -1306,7 +1341,7 @@ function draw(){
 
 $('sub').textContent='para Black Box · versão 32';
 $('sub').closest('main').querySelector(':scope>p.mut').textContent='Controle por USB ou Bluetooth MIDI (tabela do firmware V22). Use na pedaleira o mesmo canal escolhido aqui. Para gravar, salve pelo botão dela.';
-for(const t of ['midi','cap','lib'])document.querySelector('nav [data-t='+t+']').hidden=true;
+extras('bb',()=>cur,t=>{const f=fix(t);if(!f)return false;cur={...f,slot:cur.slot};keep();draw();return true});
 const con=$('con');con.querySelector('.card p.mut').textContent='Use Chrome ou Edge e feche o app da M-VAVE antes.';
 const chl=el('label','Canal MIDI (1 a 16)');chl.append(ch);$('st').before(chl);
 $('pin').hidden=$('usbread').hidden=$('scan').hidden=$('demo').hidden=true;$('pin').previousElementSibling.hidden=true;
