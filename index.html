@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timbre Lab - MK-300</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07090d;--card:#0e131b;--soft:#161d29;--line:#253043;--txt:#e6f6ff;--mut:#8193a8;--ac:#22e4ff;--on:#001318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 Inter,system-ui,sans-serif}main{max-width:880px;margin:0 auto;padding:24px 16px 50px}
+h1{font-size:28px;font-weight:600;margin:0}h2{font-size:18px;font-weight:600;margin:0 0 12px}h1 .mut{font-weight:400}a{color:var(--ac)!important}
+button,input,select,textarea{font:inherit;color:var(--txt);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 13px}button{cursor:pointer;transition:transform .1s,border-color .15s}button:hover:not(:disabled){border-color:var(--ac)}button:active:not(:disabled){transform:scale(.96)}button.pri,nav button.on{background:var(--ac);border-color:var(--ac);color:var(--on)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}section{display:none}section.on{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+label{display:block;color:var(--mut);margin-top:10px}input,select,textarea{width:100%}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}.mut{color:var(--mut);font-size:14px}pre{white-space:pre-wrap;font-size:12px;max-height:180px;overflow:auto}summary{cursor:pointer}
+.bar,.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row{margin-bottom:12px}.row span{flex:1;min-width:150px}#preset h2{font-size:30px;overflow-wrap:anywhere}
+.dial{position:relative;width:min(330px,100%);aspect-ratio:1;margin:0 auto 14px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle,var(--card) 48%,var(--soft) 49%);touch-action:none;cursor:grab;user-select:none}
+.dial .slot{position:absolute;width:13%;aspect-ratio:1;border-radius:50%;padding:0;font-size:13px;translate:-50% -50%;background:var(--card)}.dial .slot.sel{width:18%;font-size:16px;font-weight:700;background:var(--ac);color:var(--on)}.dial .slot.live{border:3px solid var(--txt)}
+#go{position:absolute;inset:27%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;line-height:1.2}#go b{font-size:40px;font-variant-numeric:tabular-nums}#go small{color:var(--mut)}
+.cw{display:flex;align-items:center;gap:12px}.wheel{width:120px;height:120px;border-radius:50%;position:relative;touch-action:none;cursor:crosshair;background:radial-gradient(circle,#fff,#fff0 70%),conic-gradient(from 90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}.wheel i{position:absolute;width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #000;translate:-50% -50%;pointer-events:none}.wheel.dis{opacity:.4;cursor:default}.sw{width:30px;height:30px;border-radius:8px;border:1px solid var(--line)}
+.sig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 20px}@media (min-width:640px){.sig{grid-template-columns:repeat(5,minmax(0,1fr))}}.jack{grid-column:1/-1;text-align:center;color:var(--mut);font-size:13px}.wire{display:none}
+.node{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--soft);overflow:hidden;transition:transform .15s,box-shadow .15s}.node:hover{transform:translateY(-2px)}.node.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}.node button{border:0;border-radius:0;background:none}.node .name{flex:1;font-size:12px;overflow-wrap:anywhere;color:var(--mut)}.node .name b{display:block;font-size:18px;color:var(--txt)}
+.node .pw{border-top:1px solid var(--line);font-size:12px}.node .pw::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--line)}.node .pw.lit::before{background:var(--ac);box-shadow:0 0 8px var(--ac)}.node.off .name{opacity:.45}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.blk{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px}.blk>b{display:block;font-size:19px;margin-bottom:6px}.blk select{background:var(--card)}
+.ctls{display:flex;flex-wrap:wrap;gap:20px;margin-top:18px;justify-content:center}.ctl{display:flex;flex-direction:column;align-items:center;font-size:12px;min-width:70px;color:var(--mut)}.ctl output{color:var(--txt);font-size:17px;font-variant-numeric:tabular-nums}
+.knob{width:68px;height:68px;border-radius:50%;cursor:ns-resize;touch-action:none;position:relative;background:conic-gradient(from 225deg,var(--ac) var(--a),var(--line) 0 270deg,transparent 0)}.knob::after{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--card);box-shadow:0 3px 8px #0005}.knob::before{content:'';position:absolute;z-index:1;left:32px;top:10px;width:4px;height:15px;border-radius:4px;background:var(--txt);transform-origin:50% 24px;transform:rotate(calc(225deg + var(--a)))}
+.fader{min-width:42px}.fader input{writing-mode:vertical-lr;direction:rtl;height:140px;width:26px;padding:0;background:none;border:0;accent-color:var(--ac)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body{background:var(--bg) linear-gradient(color-mix(in srgb,var(--ac) 4%,transparent) 1px,transparent 1px) 0 0/100% 32px;font-family:Rajdhani,system-ui,sans-serif;font-size:16px}main{max-width:980px}h1,h2,.node .name b,.blk>b,#go b,.ctl output{font-family:Orbitron,Rajdhani,sans-serif}h1{font-size:24px;text-shadow:0 0 18px color-mix(in srgb,var(--ac) 60%,transparent)}
+.card{background:linear-gradient(160deg,#121925,#0a0e15);box-shadow:0 0 0 1px #000,0 18px 40px #0008,inset 0 1px 0 #ffffff12}
+button.pri,nav button.on{box-shadow:0 0 18px color-mix(in srgb,var(--ac) 40%,transparent)}button:hover:not(:disabled){box-shadow:0 0 14px color-mix(in srgb,var(--ac) 33%,transparent)}
+#preset h2{background:#03070b;border:1px solid var(--ac);border-radius:8px;padding:14px 18px;color:var(--ac);font-size:26px;text-shadow:0 0 12px var(--ac);box-shadow:inset 0 0 30px color-mix(in srgb,var(--ac) 13%,transparent)}
+.dial{border:2px solid var(--ac);box-shadow:0 0 30px color-mix(in srgb,var(--ac) 27%,transparent),inset 0 0 40px color-mix(in srgb,var(--ac) 13%,transparent);background:repeating-conic-gradient(color-mix(in srgb,var(--ac) 13%,transparent) 0 1deg,transparent 0 9deg),radial-gradient(circle,#0a0f17 60%,#0e1a26)}.dial .slot.sel{box-shadow:0 0 20px var(--ac)}#go{border:2px solid var(--ac);background:#050a10}
+.node{background:linear-gradient(#1a2331,#0c1119);border-radius:8px;border-top:3px solid var(--line)}.node:not(.off){border-top-color:var(--ac);box-shadow:0 -4px 18px -6px var(--ac)}.node.sel{box-shadow:0 0 0 2px var(--ac),0 0 22px color-mix(in srgb,var(--ac) 53%,transparent)}.node .name b{font-size:15px}
+.blk{background:#0a0f17;border-color:color-mix(in srgb,var(--ac) 33%,transparent);box-shadow:inset 0 0 40px color-mix(in srgb,var(--ac) 6%,transparent)}
+.knob{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ac) 33%,transparent))}.knob::after{background:radial-gradient(circle at 40% 30%,#2b3646,#07090d 70%)}.knob::before{background:var(--ac)}
+.dial{width:min(360px,100%);border:0;background:none;box-shadow:none;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--ac) 30%,transparent))}
+.dial .slot,.dial .slot.sel{position:absolute;inset:0;width:100%;height:100%;translate:none;border:0;border-radius:0;padding:0;box-shadow:none;transform:none!important;background:linear-gradient(#1b2535,#0d131d);color:var(--mut)}
+.dial .slot:hover:not(:disabled){box-shadow:none;background:#243249}.dial .slot.sel,.dial .slot.sel:hover{background:var(--ac);color:var(--on)}.dial .slot span{position:absolute;translate:-50% -50%;font:700 14px Orbitron,sans-serif}.dial .slot.sel span{font-size:19px}.dial .slot.live:not(.sel){color:var(--ac);background:color-mix(in srgb,var(--ac) 22%,#0d131d)}
+#go{inset:23%;border:1px solid var(--ac);outline-offset:4px;background:radial-gradient(circle,#101a28,#04070b);box-shadow:inset 0 0 28px color-mix(in srgb,var(--ac) 35%,transparent)}
+.cw{flex-wrap:wrap}.shade{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mut)}.shade input{writing-mode:vertical-lr;direction:rtl;width:22px;height:120px;padding:0;border:0;border-radius:11px;appearance:slider-vertical}
+.sig{gap:22px 18px;padding:6px}
+.sig .node{position:relative;overflow:visible;min-height:200px;border:1px solid #000;border-radius:14px 14px 18px 18px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 48%,#1b222e),color-mix(in srgb,var(--c) 18%,#0b0f15));box-shadow:inset 0 2px 0 #ffffff40,inset 0 -5px 0 #0007,0 9px 14px #000a}
+.sig .node::before,.sig .node::after{content:'';position:absolute;top:44%;width:7px;height:22px;border-radius:2px;background:linear-gradient(#ddd,#555)}.sig .node::before{left:-8px}.sig .node::after{right:-8px}
+.sig .node.sel{box-shadow:0 0 0 2px var(--ac),0 0 22px var(--ac)}.sig .node:not(.off){border-top:1px solid #000}
+.sig .node .name{padding:10px 6px 4px;color:#fff;box-shadow:none}.sig .node .name b{font-size:15px;color:#fff;margin:6px 0 2px;border-block:1px solid #ffffff55}
+.mini{display:flex;justify-content:center;gap:7px}.mini i{width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#777,#111 70%);border:1px solid #000;position:relative;rotate:var(--r)}.mini i::after{content:'';position:absolute;left:7.5px;top:1px;width:2px;height:7px;background:#fff}
+.sig .node .pw{border:0;color:#fff;font-size:11px;padding:4px 0 14px;box-shadow:none}
+.sig .node .pw::before{display:block;width:9px;height:9px;margin:0 auto 7px;background:#3a0d0d}.sig .node .pw.lit::before{background:#ff3b3b;box-shadow:0 0 10px 3px #ff3b3b99}
+.sig .node .pw::after{content:'';display:block;width:42px;height:42px;margin:0 auto 5px;order:-1;border-radius:50%;background:radial-gradient(circle,#f4f4f4 0 30%,#888 34% 50%,#ccc 54% 62%,#444 66%);box-shadow:0 4px 6px #000a}
+.sig .node .pw:active:not(:disabled)::after{translate:0 3px;box-shadow:0 1px 2px #000a}.sig .node.off .name{opacity:.6}
+.sig{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:18px 14px;padding:0}
+.sig .node{min-height:236px;border:0;border-radius:10px;background:color-mix(in srgb,var(--c) 68%,#20242c);box-shadow:inset 3px 0 0 #ffffff45,inset -3px 0 0 #0004,0 6px 0 color-mix(in srgb,var(--c) 30%,#05070a),0 14px 18px #000b;overflow:hidden}
+.sig .node::before,.sig .node::after{content:none}.sig .node.sel{box-shadow:0 0 0 3px var(--ac),0 0 24px var(--ac)}.sig .node.off{filter:none}.sig .node.over{outline:3px dashed var(--ac);outline-offset:4px}
+.sig .node .name{flex:1;padding:0 0 8px;color:#0b0d11;opacity:1;border-radius:0;transform:none}.sig .node .mini{background:#0d1015;padding:12px 4px;gap:8px;margin-bottom:8px}.sig .node .mini i{width:27px;height:27px;border:2px solid #aab;background:#1b1f27}.sig .node .mini i::after{left:10.5px;height:10px}
+.sig .node .name b{border:0;color:#0b0d11;font-size:19px;margin:2px}.sig .node .name span:last-child{display:block;font-weight:700;padding:0 6px;color:#0b0d11}
+.sig .node .pw{margin:0 9px 9px;padding:9px 0 11px;border-radius:5px 5px 10px 10px;background:repeating-linear-gradient(#2a2e35 0 4px,#15171c 4px 8px);box-shadow:inset 0 2px 0 #fff3,0 4px 0 #000a;color:#fff;font-weight:700}
+.sig .node .pw::after{content:none}.sig .node .pw::before{display:inline-block;margin:0 7px 0 0;border-radius:50%}.sig .node .pw:active:not(:disabled){translate:0 3px;box-shadow:none}
+.sig .node.off .pw{color:#999}
+.mv{display:flex;align-items:center;justify-content:space-between;background:#0d1015;color:#fff;font-size:12px}.sig .node .mv button{padding:5px 12px;color:#fff;cursor:pointer}
+.sig{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.sig .node{min-height:158px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:none;cursor:grab;transition:transform .12s,border-color .12s}
+.sig .node.sel{border-color:var(--ac);box-shadow:0 0 16px color-mix(in srgb,var(--ac) 35%,transparent)}
+.grip{height:22px;display:flex;align-items:center;justify-content:center;touch-action:none;color:var(--mut);font-size:11px;letter-spacing:2px}
+.sig .node .name{color:var(--txt);padding:2px 6px}.sig .node .name b{color:var(--txt);font-size:16px}.sig .node .name b::after{content:'';display:block;width:22px;height:2px;margin:5px auto;background:var(--c)}.sig .node .name span:last-child{color:var(--mut);font-weight:500;font-size:11px}
+.sig .node .pw{margin:0 auto 10px;width:34px;height:34px;padding:0;border-radius:50%;background:none;border:2px solid var(--line);box-shadow:none;font-size:0}
+.sig .node .pw::before{width:10px;height:10px;margin:0;background:var(--line);box-shadow:none}.sig .node .pw.lit{border-color:var(--ac)}.sig .node .pw.lit::before{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.sig .node.off{opacity:.55}.sig .node.drag{opacity:.25}.sig .node.over{outline:2px dashed var(--ac);outline-offset:2px;transform:scale(1.05)}
+.ghost{position:fixed;z-index:20;pointer-events:none;padding:10px 18px;border-radius:12px;background:var(--ac);color:var(--on);font-weight:700;translate:-50% -130%}
+.sig .node{user-select:none}
+.sig .node{background:linear-gradient(170deg,color-mix(in srgb,var(--c) 55%,var(--card)),color-mix(in srgb,var(--c) 22%,var(--card)));border:1px solid color-mix(in srgb,var(--c) 75%,transparent);border-top:5px solid var(--c)}
+.sig .node .grip,.sig .node .name span:last-child{color:#fff}.sig .node .name,.sig .node .name b{color:#fff;text-shadow:0 1px 3px #000a}.sig .node .name b::after{background:#fff}
+.sig .node.sel{border-color:var(--c);box-shadow:0 0 0 2px #fff,0 0 22px var(--c)}.sig .node .pw{border-color:#ffffff80;background:#0006}.sig .node .pw.lit{border-color:#fff}.sig .node .pw.lit::before{background:#fff;box-shadow:0 0 12px 3px var(--c)}
+.sig .node.off{opacity:1;filter:saturate(.3) brightness(.7)}
+.sig .node{background:linear-gradient(170deg,var(--c),color-mix(in srgb,var(--c) 65%,#000));filter:saturate(1.2)}.sig .node.off{filter:saturate(.45) brightness(.65)}
+.big{font:700 76px Orbitron,sans-serif;text-align:center;color:var(--mut)}.big.ok{color:#2dff7a;text-shadow:0 0 24px #2dff7a}.meter{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,#ff2d55,#ffb000 35%,#2dff7a 47% 53%,#ffb000 65%,#ff2d55);margin:8px 0}.meter i{position:absolute;top:-6px;width:4px;height:28px;background:#fff;left:50%;translate:-50%;box-shadow:0 0 8px #000;transition:left .08s}.center{text-align:center}audio{height:34px;max-width:100%}
+.cp{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d121b}
+.cph{display:flex;gap:10px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--line)}.cph b{font:700 18px Orbitron,sans-serif;color:var(--ac)}
+.cpg{display:grid;grid-template-columns:180px 1fr}.cpl{padding:12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:14px}.cpgr{display:flex;flex-direction:column;gap:4px}
+.cp h4{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--mut)}
+.cpr{padding:12px;display:flex;flex-wrap:wrap;gap:18px;align-content:flex-start;min-width:0}.cpc{flex:1;min-width:210px;display:flex;flex-direction:column;gap:6px}
+.cp button{margin:0;min-height:34px;padding:5px 10px;border:1px solid var(--line);border-radius:7px;background:#151d2a;color:var(--txt);font:600 14px Rajdhani,system-ui,sans-serif;box-shadow:none;transform:none;cursor:pointer}
+.cp button:disabled{cursor:default;opacity:.55}.cpl button{text-align:left}
+.cp button.on{background:var(--ac);border-color:var(--ac);color:#07090d;opacity:1}
+.cpt{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}.cpf{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px}
+.cpm{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.cpm button.on{background:var(--c,var(--ac));border-color:#fff;color:#fff;text-shadow:0 1px 3px #000c}
+.cpx{max-width:340px;gap:10px}.cpx label{display:block;margin:0}.cpx select,.cpx input{width:100%;box-sizing:border-box}
+.cp>p{margin:0;padding:8px 14px;border-top:1px solid var(--line);font-size:13px}
+@media(max-width:640px){.cpg{grid-template-columns:1fr}.cpl{border-right:0;border-bottom:1px solid var(--line);gap:8px}.cpgr{display:grid;grid-template-columns:repeat(4,1fr)}.cpgr h4{grid-column:1/-1}.cpgr button{text-align:center;padding:4px}}
+#go{touch-action:manipulation;user-select:none}#goin{position:absolute;left:50%;top:50%;translate:-50% -50%;width:110px;margin:0;z-index:5;text-align:center;font:700 34px Orbitron,sans-serif}
+dialog{width:min(420px,calc(100% - 32px));padding:20px;color:var(--txt);background:linear-gradient(160deg,#121925,#0a0e15);border:1px solid var(--ac);border-radius:14px;box-shadow:0 0 30px color-mix(in srgb,var(--ac) 30%,transparent)}
+dialog::backdrop{background:#000b}dialog p{margin:0 0 16px;overflow-wrap:anywhere}dialog input{margin-bottom:16px}dialog div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-bottom:14px}
+.pad{position:relative;aspect-ratio:1;border-radius:14px;border-top:5px solid var(--c);background:linear-gradient(170deg,var(--c),color-mix(in srgb,var(--c) 60%,#000))}
+.pads .pad button{border:0;background:none;box-shadow:none;color:#fff;text-shadow:0 1px 3px #000c}
+.pad .go{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-wrap:anywhere;line-height:1.2;cursor:pointer}.pad .go b{font:700 24px Orbitron,sans-serif}
+.pad .ed{position:absolute;right:2px;top:2px;padding:4px 8px}.pad.on{box-shadow:0 0 0 2px #fff,0 0 22px var(--c)}.pad.add{--c:var(--line)}.pad.off{filter:saturate(.45) brightness(.65)}
+input[type=color]{height:44px;padding:4px}
+</style></head><body><main>
+<h1>Timbre Lab <span class="mut" id="sub">para MK-300 · versão 32</span></h1>
+<label for="pedal">Modelo da sua pedaleira</label><select id="pedal"><option value="mk300">M-VAVE MK-300</option><option value="bb">M-VAVE Black Box</option></select>
+<p class="mut">Edição em tempo real por USB e Bluetooth. A memória da pedaleira é gravada pelo botão Salvar (USB) ou pelo SAVE físico (Bluetooth).</p>
+<nav><button data-t="con" class="on">Pedaleira</button><button data-t="ia">IA de timbres</button><button data-t="lib">Meus timbres</button><button data-t="cap">Capturas</button><button data-t="midi">Comandos MIDI</button><button data-t="afi">Afinador</button><button data-t="loop">Loop e gravação</button></nav>
+
+<section id="midi">
+<div class="card"><h2>Comandos MIDI</h2><p class="mut">Toque num quadrado para enviar. Um CC com valor ao desligar alterna entre ligado e desligado a cada toque. Use o lápis para configurar e arraste para mudar a posição. Preset usa o mesmo número da pedaleira e precisa da conexão USB.</p>
+<div id="mlist" class="pads"></div><p id="mst" role="status"></p></div>
+<div class="card" id="medit" hidden><h2>Configurar quadrado</h2><div class="grid">
+<label>Nome<input id="mname" maxlength="20"></label><label>Cor<input id="mcolor" type="color"></label>
+<label>Tipo<select id="mtype"><option value="preset">Preset da MK-300</option><option value="cc">Control Change (CC)</option><option value="pc">Program Change (PC) direto</option></select></label>
+<label><span id="mnlab">Número</span><input id="mnum" type="number"></label><label id="mvbox">Valor ao ligar, de 0 a 127<input id="mval" type="number" min="0" max="127"></label><label id="mvbox2">Valor ao desligar, de 0 a 127<input id="mval2" type="number" min="0" max="127" placeholder="Vazio: não alterna"></label></div>
+<p class="bar"><button id="msave" class="pri">Salvar quadrado</button><button id="mcancel">Cancelar</button><button id="mdel">Excluir</button></p></div>
+<details class="card"><summary>Porta MIDI, para CC e PC</summary><p class="mut">Se a pedaleira não responder pelo USB, escolha a porta de uma interface ligada ao MIDI IN.</p>
+<button id="mfind">Procurar portas</button><div class="grid"><label>Saída MIDI<select id="mout"></select></label><label>Canal<input id="mch" type="number" min="1" max="16" value="1"></label></div></details>
+</section>
+
+<section id="con" class="on">
+<div class="card"><h2>Conectar</h2><p class="mut">Feche o M-EFCS antes. Por Bluetooth, não pareie nas configurações do Windows.</p>
+<button id="usb" class="pri">Conectar por USB</button> <button id="bt" class="pri">Conectar por Bluetooth</button>
+<div id="ports" hidden><label>Entrada MIDI</label><select id="pin"></select><label>Saída MIDI</label><select id="pout"></select><p><button id="usbread">Ler pedaleira nesta porta</button></p></div>
+<p id="st">Desconectado.</p></div>
+<div class="card"><h2>Presets</h2><div class="dial" id="dial" tabindex="0" role="group" aria-label="Roda de presets: setas giram, Enter carrega"><button id="go"></button></div><input id="num" type="hidden" value="1"><div class="bar" style="justify-content:center"><button id="prev" aria-label="Girar para trás">◀</button><button id="next" aria-label="Girar para a frente">▶</button><button id="demo">Editar sem pedaleira</button><button id="scan">Ler nomes dos presets</button></div><p class="mut">Gire a roda arrastando ou com o scroll e toque no centro para carregar. Funciona por USB e Bluetooth.</p></div>
+<div class="card" id="preset" hidden></div>
+<details class="card"><summary>Registro técnico</summary><pre id="log"></pre><button id="copylog">Copiar registro</button></details>
+</section>
+
+<section id="ia">
+<div class="card"><h2>Chave do Gemini</h2><p class="mut">Crie em <a style="color:var(--ac)" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Ela fica só neste navegador e é enviada apenas ao Google. No plano grátis, o Google pode usar o que você escrever para melhorar os produtos dele.</p>
+<input id="key" type="password" autocomplete="off" placeholder="Cole sua chave aqui">
+<label><input id="keep" type="checkbox" style="width:auto"> Lembrar neste computador</label>
+<label>Modelo de IA</label><select id="model"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (mais pedidos por dia)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash</option></select></div>
+<div class="card"><h2>Seu som</h2><div class="grid">
+<div><label>Guitarra</label><select id="guitar"><option>Stratocaster</option><option>Telecaster</option><option>Les Paul</option><option>SG</option><option>Superstrato</option><option>Semiacústica</option><option>7 cordas</option><option>Violão com captação</option><option>Outra</option></select></div>
+<div><label>Captadores</label><select id="pickups"><option>Single coil</option><option>Humbucker</option><option>HSS / HSH</option><option>P90</option><option>Ativos</option><option>Piezo</option><option>Não sei</option></select></div>
+<div><label>Onde vai tocar</label><select id="out"><option>Direto na mesa de som (PA)</option><option>Fone de ouvido</option><option>Entrada de um amplificador (sem simulação de gabinete)</option><option>Return do amplificador</option><option>Gravação</option></select></div>
+<div><label>Estilo</label><input id="style" placeholder="Ex.: louvor, sertanejo, rock, blues"></div></div>
+<label>Descreva o timbre que você quer</label><textarea id="wish" rows="3" placeholder="Ex.: solo cantado, médio presente, delay discreto"></textarea>
+<p><button id="gen" class="pri">Criar timbre</button> <span id="genst" class="mut"></span></p></div>
+<div class="card" id="result" hidden></div>
+</section>
+
+<section id="afi"><div class="card center"><h2>Afinador</h2><label>Entrada de áudio</label><select class="dev"></select><div class="big" id="note">–</div><div class="meter"><i id="needle"></i></div><p id="hz" class="mut">Toque uma corda solta.</p><button id="tune" class="pri">Ligar afinador</button></div></section>
+<section id="cap"><div class="card"><h2>Enviar captura NAM</h2><p class="mut">Aceita arquivos .nam no formato A2 (Lite), com firmware V73 ou mais novo. Arquivos AM2, AM3 e AM4 continuam sendo importados pelo M-EFCS.</p>
+<label for="namfile">Arquivo</label><input id="namfile" type="file" accept=".nam">
+<label for="namname">Nome (até 13 letras, sem acento)</label><input id="namname" maxlength="13">
+<label for="namslot">Slot de AMP (1 a 120)</label><input id="namslot" type="number" min="1" max="120" value="120">
+<p><button id="namtry" class="pri">Ouvir antes</button> <button id="namsave" class="pri">Gravar no slot</button></p><p id="namst" class="mut" role="status"></p></div></section>
+<section id="loop"><div class="card"><h2>Loop</h2><label>Entrada de áudio</label><select class="dev"></select><p class="mut">Use fone para evitar microfonia. Este loop roda no computador, não na pedaleira.</p><div class="bar"><button id="lrec" class="pri">Gravar loop</button><button id="lplay">Tocar</button><button id="lundo">Desfazer camada</button><button id="lclear">Apagar</button><button id="lsave">Baixar WAV</button></div><label>Compensar atraso da camada: <output id="latv">100</output> ms</label><input id="lat" type="range" min="0" max="400" value="100"><p id="lst" class="mut" role="status">Loop vazio.</p></div>
+<div class="card"><h2>Gravação</h2><button id="rec" class="pri">Gravar</button><p id="rst" class="mut" role="status">As gravações somem ao fechar a página. Baixe as que quiser guardar.</p><div id="takes"></div></div></section>
+<section id="lib"><div class="card"><h2>Meus timbres</h2><p class="mut">Guardados neste navegador, não na pedaleira. Exporte um arquivo como cópia de segurança.</p><div id="list"></div><div class="row"><button id="export">Exportar todos</button><button id="import">Importar arquivo</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="libst" class="mut" role="status"></p></div></section>
+</main>
+<script>
+/* Protocolo USB e catálogo: projeto mvave, licença MIT, Copyright (c) 2026 João Paulo Faria.
+MIT License
+
+Copyright (c) 2026 João Paulo Faria
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ */
+const CATALOG={"blocks":[{"name":"WAH","models":[{"index":0,"name":"X-Wah","knobs":["Value","Gain","Level"]},{"index":1,"name":"Funk-Wah","knobs":["Value","Gain","Level"]},{"index":2,"name":"Slide-Wah","knobs":["Value","Gain","Level"]},{"index":3,"name":"Cry-Wah","knobs":["Value","Gain","Level"]},{"index":4,"name":"Wah-Wah","knobs":["Speed","Q","Mix","Width","Level","Sync"]},{"index":5,"name":"Sense-Wah","knobs":["Sense","Attack","Q","fPeak","Mix","Width","Level"]}]},{"name":"FX","models":[{"index":0,"name":"Wah-Wah","knobs":["Speed","Q","Mix","Width","Level","Sync"]},{"index":1,"name":"Lofi","knobs":["Bit","Level","filter"]},{"index":2,"name":"Sense-Wah","knobs":["Sense","Attack","Q","fPeak","Mix","Width","Level"]},{"index":3,"name":"Boost","knobs":["Gain","Level"]},{"index":4,"name":"A Boost","knobs":["Gain","Bass","Mid","Treble","Level"]},{"index":5,"name":"E Boost","knobs":["Gain","Bass","Mid","Treble","Level"]},{"index":6,"name":"B Boost","knobs":["Gain","Bass","Mid","Treble","Level"]},{"index":7,"name":"Boost ED","knobs":["Gain","Grit","Level"]},{"index":8,"name":"Compress","knobs":["Sustain","Attack","Level","Blend"]},{"index":9,"name":"Compress Pro","knobs":["Ratio","Gain","Knee","Thd","Attack","Level","Blend"]},{"index":10,"name":"F Compress","knobs":["Ratio","Gain","Knee","Thd","Attack","Tone","Level","Blend"]},{"index":11,"name":"Pitch","knobs":["High Pitch","Low Pitch","High Level","Low Level","Dry Level"]},{"index":12,"name":"Octave","knobs":["High Level","Low Level","Dry Level"]},{"index":13,"name":"Ring","knobs":["Freq","Mix"]},{"index":14,"name":"Pitch shifter","knobs":["Semi"]},{"index":15,"name":"Whammy","knobs":["Mode","Bend","Mix"]}]},{"name":"GATE","models":[{"index":0,"name":"AI Gate","knobs":["Gate","Bias"]},{"index":1,"name":"Soft Gate","knobs":["Thd"]},{"index":2,"name":"Hard Gate","knobs":["Thd"]},{"index":3,"name":"Pro Gate","knobs":["Att","Rel","Thd","Kw","Ratio"]},{"index":4,"name":"Compress","knobs":["Sustain","Attack","Level","Blend"]},{"index":5,"name":"Compress Pro","knobs":["Ratio","Gain","Knee","Thd","Attack","Level","Blend"]},{"index":6,"name":"F Compress","knobs":["Ratio","Gain","Knee","Thd","Attack","Tone","Level","Blend"]},{"index":7,"name":"AI Ms Gate","knobs":["Gate","Bias"]}]},{"name":"DS","models":[{"index":0,"name":"1BLUES_OD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":1,"name":"2TS8","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":2,"name":"3DS1","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":3,"name":"4DS2","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":4,"name":"5M-VAVE_OD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":5,"name":"6M-VAVE_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":6,"name":"7M-VAVE_TS1","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":7,"name":"8M-VAVE_TS2","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":8,"name":"9SUPA_1","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":9,"name":"10SUPA_2","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":10,"name":"11RAT","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":11,"name":"12RAT_BT","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":12,"name":"13JHS_1","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":13,"name":"14JHS_2","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":14,"name":"15MT_1","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":15,"name":"16MT_2","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":16,"name":"17TDS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":17,"name":"18XC_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":18,"name":"19QC_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":19,"name":"20HIGAIN","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":20,"name":"21M-BOOSTER","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":21,"name":"22TS-9","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":22,"name":"23BIG-DR","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":23,"name":"24CL_BOOST","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":24,"name":"25BD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":25,"name":"26M9OS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":26,"name":"27M2000","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":27,"name":"28DS800","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":28,"name":"29DS900","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":29,"name":"30MAR-DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":30,"name":"31BOG_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":31,"name":"32SONDO","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":32,"name":"33MID-BOST","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":33,"name":"34RED_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":34,"name":"35MODEN_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":35,"name":"36SuperOD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":36,"name":"37BLUES_DR","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":37,"name":"38Black-BOX","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":38,"name":"39BIG-MUFF","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":39,"name":"40PLX","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]}]},{"name":"AMP","models":[{"index":0,"name":"1J120_CL","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":1,"name":"2J900_OD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":2,"name":"3J900_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":3,"name":"4J900_HV","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":4,"name":"5M_BLUES","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":5,"name":"6HORIZON","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":6,"name":"7M-VAVE_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":7,"name":"8ROOM40","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":8,"name":"9FD1_BR","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":9,"name":"10JOY_OD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":10,"name":"11M-VAVE_TS3","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":11,"name":"12MT100 LEAD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":12,"name":"13RAT_CL","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":13,"name":"14RAT_CR","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":14,"name":"15RAT_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":15,"name":"16MES_RED","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":16,"name":"17FD_CH1","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":17,"name":"18FD_CH1_HOT","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":18,"name":"19MT80 CL","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":19,"name":"20M_SUPER OD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":20,"name":"21J800_CL_196","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":21,"name":"22J800_CL_AMP","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":22,"name":"23J800_OD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":23,"name":"24J800_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":24,"name":"25JOHNS_CH1","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":25,"name":"26DARK_OD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":26,"name":"27DARK_OD2","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":27,"name":"28DARK_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":28,"name":"29VXO_CL","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":29,"name":"30VXO_OD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":30,"name":"31VXO_OD2","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":31,"name":"32VXO_OD3","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":32,"name":"33OR_CL","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":33,"name":"34OR_CRUNCH","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":34,"name":"35HIGIAN","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":35,"name":"36HIGIAN_RED","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":36,"name":"37COOL_CL","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":37,"name":"38JVMcrunch","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":38,"name":"39JV410_BOOST","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":39,"name":"40AXE","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":40,"name":"41MES_CH1","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":41,"name":"42M-VAVE_DS3","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":42,"name":"43M-VAVE_DS4","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":43,"name":"44M-VAVE LEAD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":44,"name":"45LANY_CH1","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":45,"name":"46LANY_CH1_BR","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":46,"name":"47LANY_CH2_OD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":47,"name":"48LANY_CH3_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":48,"name":"49ROLANS_CL","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":49,"name":"50ROLANS_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":50,"name":"51ROLANS_TDS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":51,"name":"52BOOSS_METEL","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":52,"name":"53J900_CH1","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":53,"name":"54J900_CH2","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":54,"name":"55JVM_OD_FG","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":55,"name":"56JVM_DS_FG","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":56,"name":"57RADAL_CL_FG","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":57,"name":"58RADAL_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":58,"name":"59RADAL_TDS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":59,"name":"60RADAL_HDS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":60,"name":"61DUMBLE_FG","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":61,"name":"62JAZZ_OD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":62,"name":"63M-VAVE_TS1","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":63,"name":"64M-VAVE_TS2","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":64,"name":"65EHV5150_CH1","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":65,"name":"66EHV5150_CH2","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":66,"name":"67EHV5150_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":67,"name":"68EHV5150_MT","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":68,"name":"69XC_CL","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":69,"name":"70XC_OD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":70,"name":"71XC_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":71,"name":"72XC_HV","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":72,"name":"73J2000_CL_FG","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":73,"name":"74J2000_CR_FG","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":74,"name":"75J2000_TR_FG","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":75,"name":"76J2000_DS_FG","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":76,"name":"77J900_CL_57","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":77,"name":"78J900_DS_57","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":78,"name":"79MAR_METEL","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":79,"name":"80MAR_HV","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":80,"name":"81WS_JZCL_57","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":81,"name":"82OR_CL_ECM","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":82,"name":"83OR_CRUNCH","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":83,"name":"84OR_SWEET","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":84,"name":"85BOG_LEAD","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":85,"name":"86BOG_LEAD2","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":86,"name":"87BOG_LEAD3","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":87,"name":"88BOG_SOLO","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":88,"name":"89MATTER_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":89,"name":"90UK_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":90,"name":"91JHS_DS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":91,"name":"92JHS_TDS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":92,"name":"93M-VAVE_HOT","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":93,"name":"94M-VAVE_RED","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":94,"name":"95M-VAVE_MT","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":95,"name":"96M-VAVE_BST","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":96,"name":"97MES_CH2_57","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":97,"name":"98MES_CH2_AMP","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":98,"name":"99MES_CH3_57","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":99,"name":"100MES_CH3_AM","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":100,"name":"101AgDb750_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":101,"name":"102ApSVT_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":102,"name":"103DgM900_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":103,"name":"104FenRum_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":104,"name":"105GkF550_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":105,"name":"106HkeHd50_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":106,"name":"107MarkLm_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":107,"name":"108OrgAd_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":108,"name":"109PjBuddy_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":109,"name":"110RolDb_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":110,"name":"111Mb400C1_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":111,"name":"112Mb400C2_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":112,"name":"113DgXu_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":113,"name":"114ApSp_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":114,"name":"115Mar50_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":115,"name":"116Mark500_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":116,"name":"117PjbCub_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":117,"name":"118Tc21Vt_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":118,"name":"119WatMod_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]},{"index":119,"name":"120GKL800_BS","knobs":["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]}]},{"name":"CAB","models":[{"index":0,"name":"1AC-SeVin","knobs":["Level","Low Cut","High Cut"]},{"index":1,"name":"2JVM_1960_57","knobs":["Level","Low Cut","High Cut"]},{"index":2,"name":"3JVM_G12_ECM","knobs":["Level","Low Cut","High Cut"]},{"index":3,"name":"4DELUXE REV","knobs":["Level","Low Cut","High Cut"]},{"index":4,"name":"5BOG_57","knobs":["Level","Low Cut","High Cut"]},{"index":5,"name":"6FD120_7B","knobs":["Level","Low Cut","High Cut"]},{"index":6,"name":"7HESS_212DM","knobs":["Level","Low Cut","High Cut"]},{"index":7,"name":"8HESS_212VTY","knobs":["Level","Low Cut","High Cut"]},{"index":8,"name":"9HIW412SWF","knobs":["Level","Low Cut","High Cut"]},{"index":9,"name":"10MAR1960_412","knobs":["Level","Low Cut","High Cut"]},{"index":10,"name":"11MESA_412_57","knobs":["Level","Low Cut","High Cut"]},{"index":11,"name":"12MESA_412_EC","knobs":["Level","Low Cut","High Cut"]},{"index":12,"name":"13WANGS112_EC","knobs":["Level","Low Cut","High Cut"]},{"index":13,"name":"14WANGS212_EC","knobs":["Level","Low Cut","High Cut"]},{"index":14,"name":"15V30_MC834","knobs":["Level","Low Cut","High Cut"]},{"index":15,"name":"16V30_MD421","knobs":["Level","Low Cut","High Cut"]},{"index":16,"name":"17VOX_AC30","knobs":["Level","Low Cut","High Cut"]},{"index":17,"name":"18FD_TW1971","knobs":["Level","Low Cut","High Cut"]},{"index":18,"name":"19FD_TW1980","knobs":["Level","Low Cut","High Cut"]},{"index":19,"name":"20FD_TW1988","knobs":["Level","Low Cut","High Cut"]},{"index":20,"name":"21FD_TW2000","knobs":["Level","Low Cut","High Cut"]},{"index":21,"name":"22M160_Center","knobs":["Level","Low Cut","High Cut"]},{"index":22,"name":"23MD421_Cente","knobs":["Level","Low Cut","High Cut"]},{"index":23,"name":"24Chug_L","knobs":["Level","Low Cut","High Cut"]},{"index":24,"name":"25Chug_R","knobs":["Level","Low Cut","High Cut"]},{"index":25,"name":"26EV_MIX_B","knobs":["Level","Low Cut","High Cut"]},{"index":26,"name":"27G12-EVH","knobs":["Level","Low Cut","High Cut"]},{"index":27,"name":"28G12-EVH_CT","knobs":["Level","Low Cut","High Cut"]},{"index":28,"name":"29G12-EVH_i5","knobs":["Level","Low Cut","High Cut"]},{"index":29,"name":"30G12-EVH_m16","knobs":["Level","Low Cut","High Cut"]},{"index":30,"name":"31Marshall_Bo","knobs":["Level","Low Cut","High Cut"]},{"index":31,"name":"32BGN412V30","knobs":["Level","Low Cut","High Cut"]},{"index":32,"name":"33MESA_LS","knobs":["Level","Low Cut","High Cut"]},{"index":33,"name":"34MESA_CS","knobs":["Level","Low Cut","High Cut"]},{"index":34,"name":"35MESA_HS","knobs":["Level","Low Cut","High Cut"]},{"index":35,"name":"36Recto_112","knobs":["Level","Low Cut","High Cut"]},{"index":36,"name":"37FRMAN112","knobs":["Level","Low Cut","High Cut"]},{"index":37,"name":"38OR_112","knobs":["Level","Low Cut","High Cut"]},{"index":38,"name":"39HIFI_OK","knobs":["Level","Low Cut","High Cut"]},{"index":39,"name":"40Ranll_412","knobs":["Level","Low Cut","High Cut"]},{"index":40,"name":"41OR_V30_212","knobs":["Level","Low Cut","High Cut"]},{"index":41,"name":"42OR_G75_212","knobs":["Level","Low Cut","High Cut"]},{"index":42,"name":"43RE_SUPER_41","knobs":["Level","Low Cut","High Cut"]},{"index":43,"name":"44EGNL01_412","knobs":["Level","Low Cut","High Cut"]},{"index":44,"name":"45EGNL02_412","knobs":["Level","Low Cut","High Cut"]},{"index":45,"name":"46EGNL03_412","knobs":["Level","Low Cut","High Cut"]},{"index":46,"name":"47MeOSick-II","knobs":["Level","Low Cut","High Cut"]},{"index":47,"name":"48MeOSick-III","knobs":["Level","Low Cut","High Cut"]},{"index":48,"name":"49MesaOSick-I","knobs":["Level","Low Cut","High Cut"]},{"index":49,"name":"50SoldHor","knobs":["Level","Low Cut","High Cut"]},{"index":50,"name":"51SoldSC412","knobs":["Level","Low Cut","High Cut"]},{"index":51,"name":"52AC-SeTV20","knobs":["Level","Low Cut","High Cut"]},{"index":52,"name":"53Pey5150","knobs":["Level","Low Cut","High Cut"]},{"index":53,"name":"54MRSH03","knobs":["Level","Low Cut","High Cut"]},{"index":54,"name":"55VA5153","knobs":["Level","Low Cut","High Cut"]},{"index":55,"name":"56AC-EmG212","knobs":["Level","Low Cut","High Cut"]},{"index":56,"name":"57AC-Se210","knobs":["Level","Low Cut","High Cut"]},{"index":57,"name":"58CeleAt","knobs":["Level","Low Cut","High Cut"]},{"index":58,"name":"59AC-SeGol","knobs":["Level","Low Cut","High Cut"]},{"index":59,"name":"60AC-CateEx","knobs":["Level","Low Cut","High Cut"]},{"index":60,"name":"61AC-CateFw","knobs":["Level","Low Cut","High Cut"]},{"index":61,"name":"62DieV30","knobs":["Level","Low Cut","High Cut"]},{"index":62,"name":"63EAGLProV30s","knobs":["Level","Low Cut","High Cut"]},{"index":63,"name":"64Sperimental","knobs":["Level","Low Cut","High Cut"]},{"index":64,"name":"65Peavey115","knobs":["Level","Low Cut","High Cut"]},{"index":65,"name":"66Peavey112","knobs":["Level","Low Cut","High Cut"]},{"index":66,"name":"67VxAc15","knobs":["Level","Low Cut","High Cut"]},{"index":67,"name":"68FimanVt","knobs":["Level","Low Cut","High Cut"]},{"index":68,"name":"69FenDeluX","knobs":["Level","Low Cut","High Cut"]},{"index":69,"name":"70FenProJ","knobs":["Level","Low Cut","High Cut"]},{"index":70,"name":"71Alton212","knobs":["Level","Low Cut","High Cut"]},{"index":71,"name":"72OgP412","knobs":["Level","Low Cut","High Cut"]},{"index":72,"name":"73OgV30","knobs":["Level","Low Cut","High Cut"]},{"index":73,"name":"74HaBtonV","knobs":["Level","Low Cut","High Cut"]},{"index":74,"name":"75MarMfour","knobs":["Level","Low Cut","High Cut"]},{"index":75,"name":"76Elctrovoice","knobs":["Level","Low Cut","High Cut"]},{"index":76,"name":"77J120Rolnd","knobs":["Level","Low Cut","High Cut"]},{"index":77,"name":"78MessOS","knobs":["Level","Low Cut","High Cut"]},{"index":78,"name":"79Mar60AV","knobs":["Level","Low Cut","High Cut"]},{"index":79,"name":"80WS212_57","knobs":["Level","Low Cut","High Cut"]},{"index":80,"name":"81Agula410","knobs":["Level","Low Cut","High Cut"]},{"index":81,"name":"82AmpgSVT410","knobs":["Level","Low Cut","High Cut"]},{"index":82,"name":"83AmpgSVT810","knobs":["Level","Low Cut","High Cut"]},{"index":83,"name":"84AshB115","knobs":["Level","Low Cut","High Cut"]},{"index":84,"name":"85Bareface110","knobs":["Level","Low Cut","High Cut"]},{"index":85,"name":"86Bstert115","knobs":["Level","Low Cut","High Cut"]},{"index":86,"name":"87DavEendD410","knobs":["Level","Low Cut","High Cut"]},{"index":87,"name":"88DgD210C","knobs":["Level","Low Cut","High Cut"]},{"index":88,"name":"89DgDG212N","knobs":["Level","Low Cut","High Cut"]},{"index":89,"name":"90FdBman410","knobs":["Level","Low Cut","High Cut"]},{"index":90,"name":"91FdBmanSf210","knobs":["Level","Low Cut","High Cut"]},{"index":91,"name":"92GKRB410A","knobs":["Level","Low Cut","High Cut"]},{"index":92,"name":"93GKRB410B","knobs":["Level","Low Cut","High Cut"]},{"index":93,"name":"94Hark410","knobs":["Level","Low Cut","High Cut"]},{"index":94,"name":"95MbSubway210","knobs":["Level","Low Cut","High Cut"]},{"index":95,"name":"96OgOBC212","knobs":["Level","Low Cut","High Cut"]},{"index":96,"name":"97Pey115","knobs":["Level","Low Cut","High Cut"]},{"index":97,"name":"98RanRB100","knobs":["Level","Low Cut","High Cut"]},{"index":98,"name":"99SR115","knobs":["Level","Low Cut","High Cut"]},{"index":99,"name":"100Tace412","knobs":["Level","Low Cut","High Cut"]}]},{"name":"EQ","models":[{"index":0,"name":"Guitar EQ 6","knobs":["100Hz","200Hz","400Hz","800Hz","1.6kHz","3.2kHz"]},{"index":1,"name":"Bass EQ 7","knobs":["50Hz","120Hz","400Hz","500Hz","800Hz","4.5kHz","10k"]},{"index":2,"name":"Normal EQ 10","knobs":["31.25Hz","62.5Hz","125Hz","250Hz","500Hz","1kHz","2kHz","4kHz","8kHz","16kHz"]}]},{"name":"MOD","models":[{"index":0,"name":"Chorus","knobs":["Speed","Depth","Mix","Sync"]},{"index":1,"name":"Tri Chorus","knobs":["Speed","Depth","Mix","Sync"]},{"index":2,"name":"Flanger","knobs":["Speed","Depth","Fb","Mix","Sync"]},{"index":3,"name":"Tri Flanger","knobs":["Speed","Depth","Fb","Mix","Sync"]},{"index":4,"name":"Tremolo","knobs":["Speed","Depth","Level","Sync"]},{"index":5,"name":"Tri Tremolo","knobs":["Speed","Depth","Level","Sync"]},{"index":6,"name":"Opto Tremolo","knobs":["Speed","Depth","Level","Sync"]},{"index":7,"name":"Phaser","knobs":["Speed","MidCut","Reso","Fb","Sync"]},{"index":8,"name":"Vibrato","knobs":["Speed","Depth","Sync"]},{"index":9,"name":"Tri Vibrato","knobs":["Speed","Depth","Sync"]},{"index":10,"name":"Opto Vibrato","knobs":["Speed","Depth","Sync"]},{"index":11,"name":"Univibe","knobs":["Speed","Depth","Mix","Sync"]},{"index":12,"name":"Tri Univibe","knobs":["Speed","Depth","Mix","Sync"]},{"index":13,"name":"Autofilter","knobs":["Speed","Min","Max","Mix","Fb","Sync"]},{"index":14,"name":"Phaser Stereo","knobs":["Speed","Stage","Regen","Mix","Lfo","Sync"]},{"index":15,"name":"Flanger Stereo","knobs":["Speed","Depth","Regen","Mix","Jet","Lfo","Sync"]},{"index":16,"name":"Vibe Stereo","knobs":["Speed","Stage","Regen","Mix","Lfo","Sync"]},{"index":17,"name":"Chorus Stereo","knobs":["Speed","Depth","Mode","Mix","Sync"]},{"index":18,"name":"Tremolo Stereo","knobs":["Speed","Depth","Level","Mode","Sync"]},{"index":19,"name":"Vibrato Stereo","knobs":["Speed","Depth","Bits","Mix","Sync"]}]},{"name":"DLY","models":[{"index":0,"name":"Clean","knobs":["Time","Fb","Mix","Sync"]},{"index":1,"name":"Modern","knobs":["Time","Fb","Mix","Phaser","Mod","Sync"]},{"index":2,"name":"Echo","knobs":["Time","Fb","Mix","Sync"]},{"index":3,"name":"Analog","knobs":["Time","Fb","Mix","Sync"]},{"index":4,"name":"Duck","knobs":["Time","Fb","Mix","Release","Speed","Depth","Sync"]},{"index":5,"name":"Dtype","knobs":["Time","Fb","Mix","Grit","Speed","Depth","Sync"]},{"index":6,"name":"Tremolo","knobs":["Time","Fb","Mix","Pattern","Speed","Depth","Sync"]},{"index":7,"name":"Filter","knobs":["Time","Fb","Mix","Filter","Speed","Depth","Sync"]},{"index":8,"name":"Dual","knobs":["Time","Fb","Mix","T-Mode","Speed","Depth","Sync"]},{"index":9,"name":"Lofi","knobs":["Time","Fb","Mix","Grit","Speed","Depth","Sync"]},{"index":10,"name":"Pattern","knobs":["Time","Fb","Mix","Pattern","Speed","Depth","Sync"]},{"index":11,"name":"Ice","knobs":["Time","Fb","Mix","Pitch","Mod","Sync"]},{"index":12,"name":"Reverse","knobs":["Time","Fb","Mix","Phaser","Mod","Sync"]},{"index":13,"name":"PingPong Stereo","knobs":["Time","Fb","Mix","Sync"]},{"index":14,"name":"Clean Stereo","knobs":["Time","Fb","Mix","Sync"]},{"index":15,"name":"Modern Stereo","knobs":["Time","Fb","Mix","Sync"]},{"index":16,"name":"Echo Stereo","knobs":["Time","Fb","Mix","Sync"]},{"index":17,"name":"Analog Stereo","knobs":["Time","Fb","Mix","Release","Speed","Depth","Sync"]},{"index":18,"name":"Duck Stereo","knobs":["Time","Fb","Mix","Grit","Speed","Depth","Sync"]},{"index":19,"name":"Dtype Stereo","knobs":["Time","Fb","Mix","Pattern","Speed","Depth","Sync"]},{"index":20,"name":"Tremolo Stereo","knobs":["Time","Fb","Mix","Filter","Speed","Depth","Sync"]},{"index":21,"name":"Filter Stereo","knobs":["Time","Fb","Mix","T-Mode","Speed","Depth","Sync"]},{"index":22,"name":"Dual Stereo","knobs":["Time","Fb","Mix","Grit","Speed","Depth","Sync"]},{"index":23,"name":"Lofi Stereo","knobs":["Time","Fb","Mix","Pattern","Speed","Depth","Sync"]},{"index":24,"name":"Pattern Stereo","knobs":["Time","Fb","Mix","Pitch","Mod","Sync"]},{"index":25,"name":"Ice Stereo","knobs":["Time","Fb","Mix","Phaser","Mod","Sync"]},{"index":26,"name":"Reverse Stereo","knobs":["Time","Fb","Mix","Phaser","Mod","Sync"]}]},{"name":"REV","models":[{"index":0,"name":"Room","knobs":["Decay","Mix","High Pass","Low Pass","Mod Depth"]},{"index":1,"name":"Hall","knobs":["Decay","Mix","High Pass","Low Pass","Mod Depth"]},{"index":2,"name":"Plate","knobs":["Decay","Mix","High Pass","Low Pass","Mod Depth"]},{"index":3,"name":"Spring","knobs":["Decay","Mix","High Pass","Low Pass","Combs"]},{"index":4,"name":"Shimmer","knobs":["Decay","Mix","Tone","Pitch","Amount"]},{"index":5,"name":"Bloom","knobs":["Decay","Mix","Tone","Lend","Length"]},{"index":6,"name":"Cloud","knobs":["Decay","Mix","High Pass","Low Pass","Diff"]},{"index":7,"name":"Lofi","knobs":["Decay","Mix","Sample Rate","Noise Level","Mod Depth"]},{"index":8,"name":"Swell","knobs":["Decay","Mix","Tone","Lend","Rise Time"]},{"index":9,"name":"Room stereo","knobs":["Decay","Mix","High Pass","Low Pass","Mod Depth"]},{"index":10,"name":"Hall stereo","knobs":["Decay","Mix","High Pass","Low Pass","Mod Depth"]},{"index":11,"name":"Plate stereo","knobs":["Decay","Mix","High Pass","Low Pass","Mod Depth"]},{"index":12,"name":"Spring stereo","knobs":["Decay","Mix","High Pass","Low Pass","Combs"]},{"index":13,"name":"Shimmer stereo","knobs":["Decay","Mix","Tone","Pitch","Amount"]},{"index":14,"name":"Bloom stereo","knobs":["Decay","Mix","Tone","Lend","Length"]},{"index":15,"name":"Cloud stereo","knobs":["Decay","Mix","High Pass","Low Pass","Diff"]},{"index":16,"name":"Lofi stereo","knobs":["Decay","Mix","Sample Rate","Noise Level","Mod Depth"]},{"index":17,"name":"Swell stereo","knobs":["Decay","Mix","Tone","Lend","Rise Time"]}]},{"name":"VOL","models":[{"index":0,"name":"VOL","knobs":["VOL"]}]}]};
+const $=id=>document.getElementById(id);
+const BLOCKS=['WAH','FX','GATE','DS','AMP','CAB','EQ','MOD','DLY','REV','VOL'];
+const COR={WAH:'#a100ff',FX:'#ff0090',GATE:'#0077ff',DS:'#ff4d00',AMP:'#ffb000',CAB:'#e0003c',EQ:'#3ecf00',MOD:'#00c2ff',DLY:'#3d2bff',REV:'#00d68f',VOL:'#ffd000'};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const log=t=>{$('log').textContent+=t+'\n'};
+const hex=a=>[...a].map(b=>b.toString(16).padStart(2,'0')).join(' ');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');$(b.dataset.t).classList.add('on');
+});
+
+/* ---------- janelas do próprio app (no lugar de confirm/prompt do navegador) ---------- */
+function dialogo(msg,okText,value){
+  return new Promise(done=>{
+    if(document.querySelector('dialog[open]'))return done(null);
+    const d=el('dialog'),p=el('p',msg),row=el('div'),no=el('button','Cancelar'),ok=el('button',okText,'pri');
+    const input=value===undefined?null:el('input');let result=null;
+    p.id='dlgmsg';d.setAttribute('aria-labelledby',p.id);d.append(p);
+    if(input){input.value=value;input.maxLength=20;input.setAttribute('aria-label',msg);d.append(input);
+      input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok.click()}}}
+    no.onclick=()=>d.close();ok.onclick=()=>{result=input?input.value:true;d.close()};
+    d.onclose=()=>{d.remove();done(result)};
+    row.append(no,ok);d.append(row);document.body.append(d);d.showModal();
+    (input||no).focus();input?.select();
+  });
+}
+const ask=async(msg,okText)=>await dialogo(msg,okText)===true;
+
+/* ---------- protocolo: somente mensagens de leitura ---------- */
+function pack7(d){const o=[];let a=0,n=0;for(const b of d){a|=b<<n;n+=8;while(n>=7){o.push(a&127);a>>=7;n-=7}}if(n)o.push(a&127);return o}
+function unpack7(d){const o=[];let a=0,n=0;for(const b of d){a|=(b&127)<<n;n+=7;while(n>=8){o.push(a&255);a>>=8;n-=8}}return o}
+const le=(v,n)=>Array.from({length:n},(_,i)=>(v>>>(8*i))&255);
+const d7=v=>[v&127,(v>>>7)&127,(v>>>14)&127,(v>>>21)&127];
+function usbRead(field,len,space){
+  const sum=[...le(field,4),...le((len<<8)|(space<<4),4)].reduce((s,b)=>s+b,0);
+  return [0xF0,0,0x32,0x0D,...d7(0x41),2,...d7(field),...d7((len<<4)|space),...pack7([(0xFB-sum)&255]),0xF7];
+}
+function usbParse(f){
+  if(f.length<19||f[1]!==0||f[2]!==0x32)return null;
+  const h=f.slice(3,17),u=i=>h[i]|h[i+1]<<7|h[i+2]<<14|h[i+3]<<21;
+  const dec=unpack7(f.slice(17,-1));
+  return {cls:h[0],field:u(6),space:u(10)&15,data:dec.slice(0,-1)};
+}
+function btRead(addr,size){
+  const p=[4,...le(addr,4),...le(size,3)];
+  return [0,0x59,0x23,...le(p.length,3),...p,(~p.reduce((s,b)=>s+b,0))&255];
+}
+function btWriteFrame(addr,bytes,typ=4){
+  const data=[typ,...le(addr,4),...le(bytes.length,3),...bytes];
+  return new Uint8Array([0,0x59,0x22,...le(data.length,3),...data,(~data.reduce((s,b)=>s+b,0))&255]);
+}
+async function btWrite(addr,bytes,typ=4){
+  if(!btWr||!btDev?.gatt.connected)throw new Error('Bluetooth desconectado');
+  const packet=btWriteFrame(addr,bytes,typ);
+  await btWr.writeValueWithoutResponse(packet);
+  await wait(35);
+  return true;
+}
+function parsePreset(d){
+  const i16=o=>(d[o]|d[o+1]<<8)<<16>>16;
+  const name=String.fromCharCode(...d.slice(0,20)).split('\0')[0];
+  return {raw:[...d],name,color:'#'+[d[22],d[21],d[20]].map(x=>x.toString(16).padStart(2,'0')).join(''),
+    vol:i16(24),bpm:i16(26),
+    chain:d.slice(32,43).filter(i=>i<11).map(i=>({block:BLOCKS[i],on:!!d[43+i],model:d[54+i],knobs:Array.from({length:12},(_,k)=>i16(66+24*i+2*k))}))};
+}
+const catBlock=n=>CATALOG.blocks.find(b=>b.name===n);
+
+function card(b){
+  const c=el('div',undefined,'blk');
+  c.style.setProperty('--c',COR[b.block]);c.append(el('b',b.block),el('div',b.name));
+  for(const [k,v] of b.params)c.append(el('div',k+': '+v,'mut'));
+  return c;
+}
+
+/* ---------- limites e controles ---------- */
+function range(block,knob,cur){
+  let lo=0,hi=100,step=1;
+  if(knob==='Time'&&block==='DLY'){lo=20;hi=2000;step=10}
+  else if(knob==='Sync'){hi=1}
+  else if(knob==='Thd'){lo=-60;hi=0}
+  else if(block==='EQ'&&/^[\d.]+ ?k?(Hz)?$/i.test(knob)){lo=-24;hi=24}
+  else if(/pitch/i.test(knob)){lo=-12;hi=12}
+  /* se a pedaleira já tem um valor fora disso, o controle se estende */
+  if(Number.isFinite(cur)){lo=Math.min(lo,cur);hi=Math.max(hi,cur)}
+  return {lo,hi,step};
+}
+const shown=(k,v)=>k==='Speed'?(v/10).toFixed(1)+' Hz':k==='Time'?v+' ms':k==='Sync'?(v?'Sim':'Não'):String(v).replace('.',',');
+function control(block,name,val,onChange,disabled){
+  const {lo,hi,step}=range(block,name,val);
+  const wrap=el('div',undefined,'ctl'),out=el('output',shown(name,val));
+  const clamp=v=>Math.min(hi,Math.max(lo,v));
+  let cur=val;
+  if(block==='EQ'){
+    wrap.classList.add('fader');
+    const r=el('input');r.type='range';r.min=lo;r.max=hi;r.step=step;r.value=val;r.disabled=disabled;r.setAttribute('aria-label',name);
+    r.oninput=()=>{cur=+r.value;out.textContent=shown(name,cur);onChange(cur)};
+    wrap.append(out,r,el('span',name));return wrap;
+  }
+  const k=el('div',undefined,'knob');k.tabIndex=disabled?-1:0;k.setAttribute('role','slider');k.setAttribute('aria-label',name);
+  k.setAttribute('aria-valuemin',lo);k.setAttribute('aria-valuemax',hi);
+  const paint=()=>{const f=(cur-lo)/(hi-lo||1);k.style.setProperty('--a',(f*270)+'deg');out.textContent=shown(name,cur);k.setAttribute('aria-valuenow',cur)};
+  const set=v=>{v=clamp(Math.round(v/step)*step);if(v!==cur){cur=v;paint();onChange(v)}};
+  let y0=null,v0=0;
+  k.onpointerdown=e=>{if(disabled)return;y0=e.clientY;v0=cur;k.setPointerCapture(e.pointerId)};
+  k.onpointermove=e=>{if(y0!==null)set(v0+(y0-e.clientY)/(name==='Sync'?30:150)*(hi-lo))};
+  k.onpointerup=k.onpointercancel=()=>{y0=null};
+  k.onkeydown=e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d&&!disabled){e.preventDefault();set(cur+d*step)}};
+  k.addEventListener('wheel',e=>{if(disabled)return;e.preventDefault();set(cur-Math.sign(e.deltaY)*step)},{passive:false});
+  paint();wrap.append(k,out,el('span',name));return wrap;
+}
+
+/* ---------- USB ---------- */
+let sel='AMP',dirty=false,midi,waiter=null,sx=[],live=null,liveNum=null,via='',busy=Promise.resolve(),jobs=0;
+const pending=new Map();
+const queue=fn=>{jobs++;const p=busy.then(fn).finally(()=>jobs--);busy=p.catch(()=>{});return p};
+const ACK='f0 00 32 01 08 00 00 00 00 7f 01 f7';
+function usbWrite(field,bytes,space){
+  const len=bytes.length,cmd=0x41+8*len;
+  const sum=[...bytes,...le(field,4),...le((len<<8)|(space<<4),4)].reduce((s,b)=>s+b,0);
+  return [0xF0,0,0x32,0x09,...d7(cmd),2,...d7(field),...d7((len<<4)|space),...pack7([...bytes,(0xFB-sum)&255]),0xF7];
+}
+function exchange(msg,accept){
+  const out=midi.outputs.get($('pout').value);
+  return new Promise((ok,fail)=>{
+    if(!out)return fail(new Error('porta USB desconectada'));
+    const t=setTimeout(()=>{waiter=null;fail(new Error('a pedaleira não respondeu'))},3000);
+    waiter=f=>{const v=accept(f);if(v!==undefined){clearTimeout(t);waiter=null;ok(v)}};
+    try{out.send(msg)}catch(e){clearTimeout(t);waiter=null;fail(e)}
+  });
+}
+const bleAddress=(field,space)=>space===1?0x10000000+field:space===2?0x20000000+field:space===0?field:space===0xE?0xE0000000+field:null;
+const usbAsk=(field,len,space)=>via==='bt'
+  ? btAsk(btWr,bleAddress(field,space),len)
+  : exchange(usbRead(field,len,space),f=>{const r=usbParse(f);return r&&r.cls===0x0D&&r.field===field&&r.space===space&&r.data.length>=len?r.data.slice(0,len):undefined});
+const send=(field,bytes,space=1)=>via==='bt'
+  ? btWrite(bleAddress(field,space),bytes)
+  : exchange(usbWrite(field,bytes,space),f=>hex(f)===ACK?true:undefined);
+/* grava a memória temporária no preset atual (bank write + commit, protocolo jpfaria/mvave) */
+async function savePreset(n){
+  await queue(async()=>{
+    const atual=async()=>(await usbAsk(0,86,2))[0];
+    if(await atual()!==n)throw new Error('o preset mudou na pedaleira, nada foi gravado');
+    const img=await usbAsk(0,448,1);
+    if(await atual()!==n)throw new Error('o preset mudou na pedaleira, nada foi gravado');
+    await send(n*448,img,0);
+    await send(0,[],0xF);
+    let ok=false;
+    for(let i=0;i<4&&!ok;i++){
+      await wait(2000);
+      try{const got=await usbAsk(n*448,448,0);ok=got.every((b,k)=>b===img[k])}catch(e){if(i===3)throw e}
+    }
+    if(!ok)throw new Error('a gravação não foi confirmada pela pedaleira');
+    await send(n,[1],0xE);await wait(800);await refresh();
+  });
+}
+/* o nome tem 20 bytes ASCII, terminado em zero */
+const cleanName=v=>v.normalize('NFD').replace(/[^\x20-\x7e]/g,'').slice(0,19);
+const u16=v=>{const n=Math.round(v);return [n&255,(n>>8)&255]};
+/* ao arrastar um controle, só o valor mais recente de cada campo é enviado */
+function setLive(field,bytes){
+  if(via!=='usb'&&via!=='bt')return;
+  dirty=true;
+  const first=!pending.has(field);pending.set(field,bytes);
+  if(first)queue(async()=>{const b=pending.get(field);if(!b)return;pending.delete(field);await send(field,b)}).catch(fail);
+}
+function fail(e){$('st').textContent='Falha: '+e.message;log('USB: '+e.message)}
+async function refresh(){
+  const mode=via;
+  const status=await usbAsk(0,86,2);
+  const data=await usbAsk(0,448,1);
+  liveNum=mode==='bt'?status[1]:status[0];live=parsePreset(data);via=mode==='bt'?'bt':'usb';
+  log('EQ lido (valores brutos): '+(live.chain.find(x=>x.block==='EQ')?.knobs.slice(0,10).join(' ')??'sem EQ'));render();
+}
+async function readUsb(){
+  const inp=midi.inputs.get($('pin').value);
+  if(!inp||!midi.outputs.get($('pout').value)){$('st').textContent='Nenhuma porta MIDI encontrada. Confira o cabo.';return}
+  for(const p of midi.inputs.values())p.onmidimessage=null;
+  sx=[];
+  inp.onmidimessage=e=>{for(const b of e.data){if(b===0xF0)sx=[];sx.push(b);if(b===0xF7){const f=sx;sx=[];if(waiter)waiter(f)}}};
+  try{$('st').textContent='Lendo por USB...';await queue(refresh);$('st').textContent='Conectado por USB.';log('Preset lido por USB.');scanNames()}
+  catch(e){fail(e)}
+}
+/* se trocar de preset no pé, a tela acompanha */
+setInterval(()=>{if((via!=='usb'&&via!=='bt')||jobs||document.hidden)return;
+  queue(async()=>{
+    const s=await usbAsk(0,86,2);
+    if((via==='bt'?s[1]:s[0])!==liveNum){pending.clear();dirty=false;await refresh();return}
+    const on=await usbAsk(43,11,1);
+    if(jobs===1&&!pending.size)syncOn(on);
+  }).catch(()=>{});
+},600);
+/* liga/desliga feito no pé: atualiza só os botões, sem redesenhar a tela */
+function syncOn(on){
+  for(const b of live.chain){
+    const v=!!on[BLOCKS.indexOf(b.block)];if(b.on===v)continue;
+    b.on=v;dirty=true;
+    const node=document.querySelector('.sig .node[data-block="'+b.block+'"]');if(!node)continue;
+    node.classList.toggle('off',!v);
+    const pw=node.querySelector('.pw');pw.textContent=v?'Ligado':'Desligado';pw.classList.toggle('lit',v);
+  }
+}
+
+function render(){
+  const box=$('preset');box.hidden=false;box.textContent='';
+  const ro=false,p=live;
+  if(liveNum!==null){$('num').value=liveNum+1;names[liveNum]=p.name;store.set('pnames',JSON.stringify(names))}
+  paintDial();
+  const h=el('h2',(liveNum===null?'':'Preset '+String(liveNum+1).padStart(3,'0')+': ')+p.name);
+  const name=el('input');name.value=p.name;name.maxLength=19;name.setAttribute('aria-label','Nome do preset');
+  name.oninput=()=>{
+    const v=cleanName(name.value),old=p.name;if(name.value!==v)name.value=v;p.name=v;
+    for(let i=0;i<20;i++){const b=v.charCodeAt(i)||0;if(b!==(old.charCodeAt(i)||0))setLive(i,[b])}
+    h.textContent=(liveNum===null?'':'Preset '+String(liveNum+1).padStart(3,'0')+': ')+v;
+    if(liveNum!==null){names[liveNum]=v;store.set('pnames',JSON.stringify(names));paintDial()}
+  };
+  const save=el('button','Salvar em Meus timbres','pri'),saved=el('span','','mut');
+  save.onclick=()=>{const l=lib();l.push(snapshot(name.value.trim()||'Sem nome'));saved.textContent=putLib(l)?'Salvo em Meus timbres.':'O navegador não deixou salvar. Use outro navegador.';renderLib()};
+  const sv=el('div',undefined,'row'),nm=el('span');nm.append(name);sv.append(nm,save,saved);
+  if(via==='usb'){
+    const hw=el('button','Salvar na pedaleira','pri');
+    hw.onclick=async()=>{
+      const n=liveNum;
+      if(!await ask('Gravar por cima do preset '+(n+1)+' na memória da pedaleira? O conteúdo anterior será perdido.','Gravar'))return;
+      hw.disabled=true;$('st').textContent='Gravando... não desligue nem troque de preset.';
+      try{await savePreset(n);dirty=false;$('st').textContent='Preset '+(n+1)+' gravado e conferido. Se o nome mudou, o visor atualiza ao religar a pedaleira.'}
+      catch(e){hw.disabled=false;fail(e)}
+    };
+    sv.insertBefore(hw,save);
+  }
+  const color=colorWheel(p,ro);
+  const top=el('div',undefined,'bar');top.append(el('span','Cor do LED','mut'),color,control('VOL','Volume',p.vol,v=>{p.vol=v;setLive(24,u16(v))},ro));
+  if(via==='usb'){
+    const undo=el('button','Voltar ao preset salvo');
+    undo.onclick=async()=>{if(await ask('Descartar as mudanças não salvas deste preset?','Descartar'))loadPreset(liveNum,true)};
+    top.append(undo);
+  }
+  const note={bt:'Bluetooth: edição em tempo real. Para gravar permanentemente, aperte SAVE na pedaleira.',usb:'As mudanças valem na hora, mas são temporárias. Para gravar, use Salvar na pedaleira.',off:'Modo sem pedaleira: nada é enviado.'}[via];
+  const chain=p.chain.filter(x=>x.block!=='VOL'),sig=el('div',undefined,'sig');
+  if(!chain.some(x=>x.block===sel))sel=chain[0]?.block;
+  sig.append(el('span','Guitarra','jack'));
+  for(const s of chain){
+    const m=catBlock(s.block).models.find(x=>x.index===s.model);
+    const node=el('div',undefined,'node'+(s.on?'':' off')+(s.block===sel?' sel':''));node.style.setProperty('--c',COR[s.block]);
+    const pick=el('button',undefined,'name');pick.append(el('b',s.block),el('span',m?m.name:'modelo '+(s.model+1)));
+    pick.setAttribute('aria-pressed',s.block===sel);pick.onclick=()=>{sel=s.block;render()};
+    const pw=el('button',s.on?'Ligado':'Desligado','pw'+(s.on?' lit':''));pw.disabled=ro;
+    pw.onclick=()=>{s.on=!s.on;setLive(43+BLOCKS.indexOf(s.block),[s.on?1:0]);render()};
+    node.append(pick,pw);node.dataset.block=s.block;const grip=el('div','••••','grip');grip.title='Arraste para mudar a posição';node.prepend(grip);
+    if(!ro)dragPedal(node,s.block);
+    pick.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key],to=chain[chain.indexOf(s)+d];if(e.shiftKey&&d&&to&&!ro){e.preventDefault();moveBlock(s.block,to.block);document.querySelector('.node.sel .name')?.focus()}};
+    sig.append(el('i',undefined,'wire'),node);
+  }
+  sig.append(el('i',undefined,'wire'),el('span','Saída','jack'));
+  box.append(h,sv,top,el('p',note,'mut'),sig);
+  const cur=chain.find(x=>x.block===sel);if(cur)box.append(editor(cur,ro));
+  if(p.raw)box.append(ctrlPanel(p,ro));
+}
+/* ---------- CTRL: footswitches, pedais e knobs (mapa de bytes do projeto Frraz/MK-300) ---------- */
+const FSW=['FS1','FS2','Ctrl A','Ctrl B'];
+const PEDS=[['Pedal 1 A',0],['Pedal 1 B',2,1],['Pedal 2 A',1,1],['Pedal 2 B',3,1],['Knob 1',4],['Knob 2',5],['Knob 3',6]];
+/* 1 a 6 foram deduzidos pela ordem da lista da pedaleira */
+const FUNCS=[[0,'Module Ctrl'],[1,'DRUM PLAY',1],[2,'LOOPER',1],[3,'LOOPER STOP',1],[4,'TAP',1],[5,'Tuner',1],[6,'Preset list',1],[7,'Save'],[8,'Preset +1'],[9,'Preset -1'],[10,'Preset +4'],[11,'Preset -4'],[12,'Preset Vol +5'],[13,'Preset Vol -5'],[18,'Pedal 1 A/B']];
+let ctrlSel=0,ctrlHold=0;
+function ctrlWrite(o,bytes){
+  bytes.forEach((b,i)=>live.raw[o+i]=b);
+  if(bytes.length===2)setLive(o,bytes);else bytes.forEach((b,i)=>setLive(o+i,[b]));
+}
+function ctrlPanel(p,ro){
+  const d=p.raw,box=el('div',undefined,'cp');
+  const btn=(txt,on,fn,dis)=>{const b=el('button',txt,on?'on':'');b.disabled=!!dis;b.setAttribute('aria-pressed',!!on);b.onclick=fn;return b};
+  const head=el('div',undefined,'cph'),grid=el('div',undefined,'cpg'),left=el('div',undefined,'cpl'),right=el('div',undefined,'cpr');
+  head.append(el('b','CTRL'),el('span',[...FSW,...PEDS.map(x=>x[0])][ctrlSel],'mut'));
+  const names=[...FSW,...PEDS.map(x=>x[0]+(x[2]?' *':''))];
+  for(const [title,from,to] of [['Footswitches',0,4],['Pedais',4,8],['Knobs',8,11]]){
+    const g=el('div',undefined,'cpgr');g.append(el('h4',title));
+    for(let i=from;i<to;i++)g.append(btn(names[i],i===ctrlSel,()=>{ctrlSel=i;render()}));
+    left.append(g);
+  }
+  grid.append(left,right);box.append(head,grid);
+  if(ctrlSel<4){
+    const o=0x14A+6*ctrlSel,cur=d[o+ctrlHold],fc=el('div',undefined,'cpc'),tabs=el('div',undefined,'cpt'),fl=el('div',undefined,'cpf');
+    tabs.append(btn('Click',!ctrlHold,()=>{ctrlHold=0;render()}),btn('Hold',ctrlHold,()=>{ctrlHold=1;render()}));
+    const list=FUNCS.filter(f=>!(ctrlHold&&f[0]===0)||cur===0);
+    if(!list.some(f=>f[0]===cur))list.push([cur,'Código '+cur]);
+    for(const [code,name,guess] of list)fl.append(btn(name+(guess?' *':''),code===cur,()=>{ctrlWrite(o+ctrlHold,[code]);render()},ro));
+    fc.append(tabs,el('h4','Função'),fl);right.append(fc);
+    if(!ctrlHold&&cur===0){
+      const mask=d[o+2]|d[o+3]<<8,mc=el('div',undefined,'cpc'),mods=el('div',undefined,'cpm');
+      BLOCKS.forEach((m,i)=>{const b=btn(m,mask&(1<<i),()=>{ctrlWrite(o+2,u16(mask^(1<<i)));render()},ro);b.style.setProperty('--c',COR[m]);mods.append(b)});
+      mods.append(btn('None',!mask,()=>{ctrlWrite(o+2,[0,0]);render()},ro));
+      mc.append(el('h4','Módulos'),mods);right.append(mc);
+    }
+  }else{
+    const o=0x162+8*PEDS[ctrlSel-4][1],mod=d[o],i16=k=>(d[o+k]|d[o+k+1]<<8)<<16>>16;
+    const form=el('div',undefined,'cpc cpx');right.append(form);
+    const field=(label,node)=>{const l=el('label',label);node.disabled=ro;l.append(node);form.append(l)};
+    const opt=(s,v,t)=>{const x=el('option',t);x.value=v;s.append(x)};
+    /* na pedaleira o Sync vem sempre depois dos outros parâmetros */
+    const params=i=>{const c=catBlock(BLOCKS[i]),m=c?.models.find(x=>x.index===d[54+i]),k=BLOCKS[i]==='VOL'?['Volume']:m?.knobs||[];return [...k.filter(x=>x!=='Sync'),...k.filter(x=>x==='Sync')]};
+    const assign=(i,k)=>{const r=i<11?range(BLOCKS[i],params(i)[k]||''):{lo:0,hi:0};ctrlWrite(o,[i,i<11?d[54+i]:0]);ctrlWrite(o+2,u16(k));ctrlWrite(o+4,u16(r.lo));ctrlWrite(o+6,u16(r.hi));render()};
+    const sm=el('select');opt(sm,11,'None');BLOCKS.forEach((m,i)=>opt(sm,i,m));sm.value=mod<11?mod:11;sm.onchange=()=>assign(+sm.value,0);field('Módulo',sm);
+    if(mod<11){
+      const sp=el('select'),k=d[o+2];params(mod).forEach((n,i)=>opt(sp,i,n));
+      if(!params(mod)[k])opt(sp,k,'Parâmetro '+(k+1));sp.value=k;sp.onchange=()=>assign(mod,+sp.value);field('Parâmetro',sp);
+      if(ctrlSel<8)for(const [label,at] of [['Mínimo',4],['Máximo',6]]){
+        const n=el('input');n.type='number';n.value=i16(at);n.onchange=()=>{if(n.value!=='')ctrlWrite(o+at,u16(+n.value))};field(label,n);
+      }
+    }
+  }
+  box.append(el('p','* a confirmar na pedaleira. Para gravar, use Salvar na pedaleira.','mut'));
+  return box;
+}
+
+function accent(hex){
+  const n=parseInt(hex.slice(1),16);let c=[n>>16,(n>>8)&255,n&255];const m=Math.max(...c);
+  c=m<8?[190,200,215]:c.map(v=>v*255/m);
+  const lum=.21*c[0]+.72*c[1]+.07*c[2];if(lum<130){const k=(130-lum)/(255-lum);c=c.map(v=>v+(255-v)*k)}
+  document.documentElement.style.setProperty('--ac','rgb('+c.map(Math.round).join()+')');
+}
+function colorWheel(p,ro){
+  const box=el('div',undefined,'cw'),w=el('div',undefined,'wheel'+(ro?' dis':'')),dot=el('i'),sw=el('span',undefined,'sw');
+  const n=parseInt(p.color.slice(1),16),rgb=[n>>16,(n>>8)&255,n&255],max=Math.max(...rgb),d=max-Math.min(...rgb);
+  const [r,g,b]=rgb;
+  let h=!d?0:60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4),sat=max?d/max:0,val=max/255;
+  const shade=el('label',undefined,'shade'),bar=el('input');bar.type='range';bar.min=0;bar.max=100;bar.value=Math.round(val*100);bar.disabled=ro;bar.setAttribute('aria-label','Tonalidade escura');shade.append(bar,'Preto');
+  const paint=()=>{const t=h*Math.PI/180;dot.style.left=50+50*sat*Math.cos(t)+'%';dot.style.top=50+50*sat*Math.sin(t)+'%';sw.style.background=p.color;accent(p.color);
+    bar.style.background='linear-gradient(#'+[5,3,1].map(k=>{const x=(k+h/60)%6;return Math.round(255*(1-sat*Math.max(0,Math.min(x,4-x,1)))).toString(16).padStart(2,'0')}).join('')+',#000)'};
+  const apply=()=>{const c=[5,3,1].map(k=>{const x=(k+h/60)%6;return Math.round(255*val*(1-sat*Math.max(0,Math.min(x,4-x,1))))});
+    p.color='#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');[c[2],c[1],c[0]].forEach((v,i)=>setLive(20+i,[v]));paint()};
+  const move=e=>{const q=w.getBoundingClientRect(),x=(e.clientX-q.left)/q.width*2-1,y=(e.clientY-q.top)/q.height*2-1;h=(Math.atan2(y,x)*180/Math.PI+360)%360;sat=Math.min(1,Math.hypot(x,y));apply()};
+  w.onpointerdown=e=>{if(ro)return;w.setPointerCapture(e.pointerId);move(e)};
+  w.onpointermove=e=>{if(!ro&&w.hasPointerCapture(e.pointerId))move(e)};
+  w.tabIndex=ro?-1:0;w.setAttribute('role','group');w.setAttribute('aria-label','Cor do LED: esquerda e direita mudam o tom, cima e baixo a intensidade');
+  w.onkeydown=e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k&&!ro){e.preventDefault();h=(h+k[0]+360)%360;sat=Math.max(0,Math.min(1,sat+k[1]));apply()}};
+  bar.oninput=()=>{val=bar.value/100;apply()};
+  paint();w.append(dot);box.append(w,shade,sw);return box;
+}
+function dragPedal(node,block){
+  node.onpointerdown=e=>{
+    if(e.button||e.target.closest('.pw')||(e.pointerType!=='mouse'&&!e.target.closest('.grip')))return;
+    const x=e.clientX,y=e.clientY;let ghost=null,over=null;
+    const move=m=>{
+      if(!ghost){if(Math.hypot(m.clientX-x,m.clientY-y)<8)return;ghost=el('div',block,'ghost');document.body.append(ghost);node.classList.add('drag')}
+      ghost.style.left=m.clientX+'px';ghost.style.top=m.clientY+'px';
+      const t=document.elementFromPoint(m.clientX,m.clientY)?.closest('.node');
+      over?.classList.remove('over');over=t&&t!==node?t:null;over?.classList.add('over');
+      if(m.clientY<60)scrollBy(0,-12);else if(m.clientY>innerHeight-60)scrollBy(0,12);
+    };
+    const end=u=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+      ghost?.remove();node.classList.remove('drag');over?.classList.remove('over');
+      if(u.type==='pointerup'&&over)moveBlock(block,over.dataset.block)};
+    addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  };
+}
+async function writeOrder(ids){
+  for(let k=0;k<ids.length;k++)await send(32+k,[ids[k]]);
+  await wait(200);
+  const got=parsePreset(await usbAsk(0,448,1)).chain.map(x=>BLOCKS.indexOf(x.block));
+  if(got.join()!==ids.join())throw new Error('a pedaleira não aceitou a nova ordem');
+}
+function moveBlock(from,to){
+  const c=live.chain,a=c.findIndex(x=>x.block===from),b=c.findIndex(x=>x.block===to);
+  if(a<0||b<0||a===b)return;
+  if((via==='usb'||via==='bt')&&c.length!==11){$('st').textContent='Este preset não permite reordenar.';return}
+  c.splice(b,0,c.splice(a,1)[0]);sel=from;render();
+  if(via!=='usb'&&via!=='bt')return;
+  dirty=true;const ids=c.map(x=>BLOCKS.indexOf(x.block));
+  queue(async()=>{try{await writeOrder(ids);$('st').textContent='Ordem alterada. Aperte SAVE na pedaleira para gravar.'}
+    catch(e){await refresh();throw e}}).catch(fail);
+}
+function editor(s,ro){
+  const i=BLOCKS.indexOf(s.block),cat=catBlock(s.block),m=cat.models.find(x=>x.index===s.model);
+  const c=el('div',undefined,'blk');c.style.setProperty('--c',COR[s.block]);
+  const list=el('select');list.disabled=ro;list.setAttribute('aria-label','Modelo de '+s.block);
+  for(const x of cat.models){const o=el('option',x.name);o.value=x.index;list.append(o)}
+  if(!m){const o=el('option','modelo '+(s.model+1));o.value=s.model;list.append(o)}
+  list.value=s.model;
+  list.onchange=()=>{const v=+list.value;
+    if(via!=='usb'&&via!=='bt'){s.model=v;s.knobs=Array(12).fill(s.block==='EQ'?0:50);return render()}
+    dirty=true;queue(async()=>{await send(54+i,[v]);await wait(200);await refresh()}).catch(fail)};
+  const knobs=el('div',undefined,'ctls');
+  (m?.knobs||[]).forEach((k,n)=>knobs.append(control(s.block,k,s.knobs[n],v=>{s.knobs[n]=v;setLive(66+24*i+2*n,u16(v))},ro)));
+  c.append(el('b',s.block),list,knobs);return c;
+}
+
+/* ---------- presets ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function loadPreset(n,force){
+  if(via!=='usb'&&via!=='bt'){$('st').textContent='Conecte a pedaleira para trocar de preset.';return}
+  if(!Number.isInteger(n)||n<0||n>=TOTAL)return;
+  if(!force&&dirty&&!await ask('Há mudanças não gravadas na pedaleira. Trocar de preset e descartar?','Trocar e descartar'))return;
+  pending.clear();
+  try{await queue(async()=>{await send(n,[1],0xE);await wait(800);await refresh()});dirty=false;
+    $('st').textContent=liveNum===n?'Preset '+(n+1)+' carregado.':'A pedaleira não mudou para o preset '+(n+1)+'.'}
+  catch(e){fail(e)}
+}
+const TOTAL=160;
+let names={};try{names=JSON.parse(store.get('pnames'))||{}}catch(e){}
+const slots=Array.from({length:9},(_,i)=>{const b=el('button',undefined,'slot'),off=i-4,pt=(r,d)=>{const t=(off*40+d-90)*Math.PI/180;return [50+r*Math.cos(t),50+r*Math.sin(t)]},pc=p=>p.map(v=>v.toFixed(2)+'%').join(' ');
+  b.style.clipPath='polygon('+[pt(50,-18.5),pt(50,-9),pt(50,0),pt(50,9),pt(50,18.5),pt(29,17),pt(29,0),pt(29,-17)].map(pc).join(',')+')';
+  const t=el('span'),[x,y]=pt(40,0);t.style.left=x+'%';t.style.top=y+'%';b.append(t);b.tabIndex=-1;b.onclick=()=>turn(off);$('dial').append(b);return b});
+const dialNum=()=>+$('num').value-1;
+function paintDial(){
+  const n=dialNum();
+  slots.forEach((b,i)=>{const k=(n+i-4+TOTAL)%TOTAL;b.firstChild.textContent=k+1;b.className='slot'+(i===4?' sel':'')+(k===liveNum?' live':'');b.title=names[k]||''});
+  $('go').textContent='';$('go').append(el('b',String(n+1)),el('span',names[n]||''),el('small',n===liveNum?'na pedaleira':'carregar'));
+}
+function turn(d){$('num').value=((dialNum()+d)%TOTAL+TOTAL)%TOTAL+1;paintDial()}
+const angle=e=>{const r=$('dial').getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+let last=null,acc=0;
+$('dial').onpointerdown=e=>{if(e.target.closest('#go'))return;last=angle(e);acc=0};
+$('dial').onpointermove=e=>{if(last===null)return;const a=angle(e);acc+=((a-last+540)%360)-180;last=a;const d=Math.trunc(acc/20);if(d){acc-=d*20;$('dial').setPointerCapture(e.pointerId);turn(-d)}};
+$('dial').onpointerup=$('dial').onpointercancel=$('dial').onpointerleave=()=>{last=null};
+$('dial').addEventListener('wheel',e=>{e.preventDefault();turn(Math.sign(e.deltaY))},{passive:false});
+$('dial').onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();turn(d)}else if(e.key==="Enter"&&e.target===$("dial")){e.preventDefault();loadPreset(dialNum())}};
+let scanning=false,stop=false;
+async function scanNames(){
+  if(scanning){stop=true;return}
+  if(via!=='usb'&&via!=='bt'){$('st').textContent='Conecte a pedaleira para ler os nomes.';return}
+  scanning=true;stop=false;$('scan').textContent='Parar leitura';
+  try{for(let n=0;n<TOTAL&&!stop;n++){
+      const d=await queue(()=>usbAsk(n*448,448,0));
+      names[n]=String.fromCharCode(...d.slice(0,20)).split('\0')[0];
+      $('st').textContent='Lendo nomes: '+(n+1)+' de '+TOTAL;paintDial();
+    }
+    store.set('pnames',JSON.stringify(names));$('st').textContent=stop?'Leitura interrompida.':'Nomes dos presets lidos.'}
+  catch(e){fail(e)}
+  scanning=false;$('scan').textContent='Ler nomes dos presets';
+}
+$('scan').onclick=scanNames;
+/* um clique carrega, dois cliques abrem a digitação do número */
+let goTimer=0;
+function typePreset(){
+  if($('goin'))return;
+  const i=el('input');i.id='goin';i.inputMode='numeric';i.enterKeyHint='go';i.maxLength=3;i.value=$('num').value;i.setAttribute('aria-label','Número do preset, de 1 a '+TOTAL);
+  const close=()=>{i.onblur=null;i.remove()};
+  i.oninput=()=>i.value=i.value.replace(/\D/g,'');
+  i.onblur=close;
+  i.onpointerdown=i.onclick=e=>e.stopPropagation();
+  i.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.key==='Escape')close();
+    if(e.key!=='Enter')return;
+    e.preventDefault();
+    const n=+i.value;
+    if(!(n>=1&&n<=TOTAL)){$('st').textContent='Digite um número de 1 a '+TOTAL+'.';i.select();return}
+    close();$('num').value=n;paintDial();
+    if((via==='usb'||via==='bt')&&n-1!==liveNum)loadPreset(n-1);
+  };
+  $('dial').append(i);i.focus();i.select();
+}
+$('go').onclick=e=>{
+  clearTimeout(goTimer);
+  if(e.detail===0)return loadPreset(dialNum());
+  if(e.detail>1)return typePreset();
+  goTimer=setTimeout(()=>{if(via==='usb'||via==='bt')loadPreset(dialNum())},350);
+};
+$('prev').onclick=()=>turn(-1);
+$('next').onclick=()=>turn(1);
+paintDial();
+$('demo').onclick=()=>{
+  if(via==='usb'||via==='bt'){$('st').textContent='A pedaleira já está conectada.';return}
+  via='off';liveNum=null;
+  live={name:'Novo timbre',color:'#ffb020',vol:50,bpm:120,chain:BLOCKS.slice(0,10).map(b=>({block:b,on:['AMP','CAB'].includes(b),model:0,knobs:Array(12).fill(b==='EQ'?0:50)}))};
+  render();
+};
+const snapshot=nome=>({tipo:'preset',nome,color:live.color,vol:live.vol,bpm:live.bpm,chain:live.chain.map(s=>({block:s.block,on:s.on,model:s.model,knobs:[...s.knobs]}))});
+async function applyPreset(t){
+  await queue(async()=>{
+    pending.clear();await refresh();const num=liveNum;
+    for(const s of t.chain){
+      if(s.block==='VOL')continue;
+      const i=BLOCKS.indexOf(s.block),m=catBlock(s.block).models.find(x=>x.index===s.model);
+      if(m){await send(54+i,[s.model]);await wait(150);
+        for(let n=0;n<(m.knobs||[]).length;n++)await send(66+24*i+2*n,u16(s.knobs[n]))}
+      await send(43+i,[s.on?1:0]);
+    }
+    const ids=t.chain.map(x=>BLOCKS.indexOf(x.block));
+    if(ids.length===11&&ids.join()!==live.chain.map(x=>BLOCKS.indexOf(x.block)).join())await writeOrder(ids);
+    await send(24,u16(t.vol));
+    const c=parseInt(t.color.slice(1),16);
+    for(const [k,v] of [c&255,(c>>8)&255,c>>16].entries())await send(20+k,[v]);
+    dirty=true;await refresh();
+    if(liveNum!==num)throw new Error('o preset mudou durante o envio');
+  });
+}
+async function openPreset(t){
+  if(via==='usb'||via==='bt'){
+    const alvo=liveNum;
+    if(!await ask('Abaixe o volume. Enviar "'+t.nome+'" sobre o preset '+(alvo+1)+' (temporário)?','Enviar'))return;
+    if(liveNum!==alvo){$('libst').textContent='O preset mudou na pedaleira, nada foi enviado.';return}
+    $('libst').textContent='Enviando...';
+    try{await applyPreset(t);const order=c=>c.map(x=>x.block).filter(b=>b!=='VOL').join();
+      $('libst').textContent='';$('st').textContent='Timbre enviado. Aperte SAVE na pedaleira para gravar.'+(order(t.chain)!==order(live.chain)?' A ordem dos blocos não foi aplicada.':'')}
+    catch(e){$('libst').textContent='Falha: '+e.message;return}
+  }else{via='off';liveNum=null;live={...JSON.parse(JSON.stringify(t)),name:t.nome};render()}
+  document.querySelector('[data-t=con]').click();
+}
+
+/* aplica o timbre da IA na memória temporária */
+async function applyTone(t){
+  if(via!=='usb'&&via!=='bt')throw new Error('conecte a pedaleira primeiro');
+  await queue(async()=>{
+    pending.clear();await refresh();
+    const num=liveNum;
+    for(const cat of CATALOG.blocks){
+      if(cat.name==='VOL')continue;
+      const i=BLOCKS.indexOf(cat.name),b=t.chain.find(x=>x.block===cat.name);
+      if(!b){await send(43+i,[0]);continue}
+      const m=cat.models.find(x=>x.name===b.name);if(!m)continue;
+      await send(54+i,[m.index]);await new Promise(r=>setTimeout(r,150));
+      for(const [k,v] of b.params){
+        const n=m.knobs.indexOf(k);if(n<0)continue;
+        const {lo,hi}=range(cat.name,k);
+        await send(66+24*i+2*n,u16(Math.min(hi,Math.max(lo,v))));
+      }
+      await send(43+i,[1]);
+    }
+    await refresh();
+    if(liveNum!==num)throw new Error('o preset mudou durante o envio');
+  });
+}
+$('usb').onclick=async()=>{
+  if(!navigator.requestMIDIAccess)return log('Este navegador não tem Web MIDI. Use Chrome ou Edge.');
+  try{midi=await navigator.requestMIDIAccess({sysex:true})}catch(e){$('st').textContent='Acesso MIDI negado.';return log('MIDI: '+e.message)}
+  const re=/usb-?midi|composite|sinco|mk-?300/i;
+  for(const [sel,map] of [['pin',midi.inputs],['pout',midi.outputs]]){
+    $(sel).textContent='';
+    for(const p of map.values()){const o=el('option',p.name);o.value=p.id;$(sel).append(o);if(re.test(p.name))o.selected=true}
+    log((sel==='pin'?'Entradas: ':'Saídas: ')+([...map.values()].map(p=>p.name).join(' | ')||'nenhuma'));
+  }
+  $('ports').hidden=false;
+  if($('pin').value&&re.test($('pin').selectedOptions[0].text))readUsb();
+  else $('st').textContent=midi.inputs.size?'Escolha as portas da pedaleira e clique em Ler.':'Nenhuma porta MIDI encontrada. Confira o cabo.';
+};
+$('usbread').onclick=readUsb;
+
+/* ---------- Bluetooth ---------- */
+const uuid=s=>'0000'+s+'-0000-1000-8000-00805f9b34fb';
+let btDev,btWr=null,btNt=null,btBuf=[],btWake=null;
+async function btAsk(ch,addr,size){
+  btBuf=[];
+  const reply=new Promise((ok,fail)=>{
+    const t=setTimeout(()=>{btWake=null;fail(new Error('a pedaleira não respondeu'))},5000);
+    btWake=()=>{if(btBuf.length>6&&btBuf.length>=7+(btBuf[3]|btBuf[4]<<8|btBuf[5]<<16)){clearTimeout(t);btWake=null;ok(btBuf)}};
+  });
+  await ch.writeValueWithoutResponse(new Uint8Array(btRead(addr,size)));
+  const r=await reply;
+  if(r[2]!==0x23||r.length<15+size)throw new Error('leitura recusada: '+hex(r.slice(0,16)));
+  return r.slice(14,14+size);
+}
+function btCaiu(e){
+  if(e.target!==btDev||via!=='bt')return;
+  via='off';btWr=btNt=null;liveNum=null;render();$('st').textContent='A conexão Bluetooth caiu. Conecte de novo.';
+}
+async function btLer(dev){
+  const server=await dev.gatt.connect();
+  const svc=await server.getPrimaryService(uuid('ae40'));
+  const wr=await svc.getCharacteristic(uuid('ae41')),nt=await svc.getCharacteristic(uuid('ae42'));
+  btWr=wr;btNt=nt;
+  nt.oncharacteristicvaluechanged=e=>{const v=e.target.value;btBuf.push(...new Uint8Array(v.buffer,v.byteOffset,v.byteLength));if(btWake)btWake()};
+  await nt.startNotifications();
+  const glob=await btAsk(wr,0x20000000,86);
+  return {num:glob[1],data:await btAsk(wr,0x10000000,448),wr,nt};
+}
+$('bt').onclick=async()=>{
+  const st=t=>$('st').textContent=t;
+  if(!navigator.bluetooth){st('Este navegador não tem Bluetooth. Use Chrome ou Edge.');return}
+  const antes=via;$('bt').disabled=true;
+  try{
+    if(btDev?.gatt.connected){via='';btDev.gatt.disconnect()}
+    btDev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[uuid('ae40')]});
+    btDev.addEventListener('gattserverdisconnected',btCaiu);
+    via='';pending.clear();
+    let r;
+    for(let i=1;!r;i++){
+      st('Conectando a '+(btDev.name||'dispositivo')+(i>1?' (nova tentativa)':'')+'...');
+      try{r=await btLer(btDev)}
+      catch(e){log('Bluetooth, tentativa '+i+': '+e.name+': '+e.message);btDev.gatt.disconnect();if(i===3)throw e;await wait(1000)}
+    }
+    btWr=r.wr;btNt=r.nt;
+    live=parsePreset(r.data);liveNum=r.num;via='bt';render();st('Conectado por Bluetooth — edição ativa.');log('Preset lido por Bluetooth de '+btDev.name);
+  }catch(e){
+    via=antes==='bt'?'off':antes;
+    st(e.name==='NotFoundError'&&/cancel/i.test(e.message)?'Nenhum dispositivo escolhido.':'Falha no Bluetooth: '+e.message);
+    log('Bluetooth: '+e.name+': '+e.message);
+  }finally{$('bt').disabled=false}
+};
+/* ---------- comandos MIDI para a MK-300 ---------- */
+const mSay=t=>$('mst').textContent=t;
+const mInt=(id,lo,hi)=>{const t=$(id).value.trim(),n=Number(t);return t!==''&&Number.isInteger(n)&&n>=lo&&n<=hi?n:null};
+function mPorts(){
+  const sel=$('mout'),antes=sel.value;sel.textContent='';
+  for(const p of midi.outputs.values()){const o=el('option',p.name);o.value=p.id;sel.append(o);if(/usb-?midi|composite|sinco|mk-?300/i.test(p.name))o.selected=true}
+  if(midi.outputs.has(antes))sel.value=antes;
+  mSay(midi.outputs.size?'Escolha a saída e envie.':'Nenhuma porta MIDI encontrada. Confira o cabo.');
+}
+$('mfind').onclick=async()=>{
+  if(!navigator.requestMIDIAccess)return mSay('Este navegador não tem Web MIDI. Use Chrome ou Edge.');
+  try{midi=midi||await navigator.requestMIDIAccess({sysex:true});mPorts()}catch(e){mSay('Acesso MIDI negado.')}
+};
+/* passa pela fila para não se misturar com a leitura por USB */
+function mSend(status,data,texto){
+  if(midi&&!$('mout').options.length)mPorts();
+  const ch=mInt('mch',1,16),out=midi?.outputs.get($('mout').value);
+  if(!out){mSay('Abra Porta MIDI, clique em Procurar portas e escolha a saída.');return Promise.resolve(false)}
+  if(ch===null){mSay('O canal vai de 1 a 16.');return Promise.resolve(false)}
+  return queue(async()=>{out.send([status+ch-1,...data]);await wait(50)})
+    .then(()=>{mSay(texto+' enviado no canal '+ch+'.');return true}).catch(e=>{mSay('Falha no envio: '+e.message);return false});
+}
+const mTipos={preset:{lo:1,hi:160,lab:'Número do preset, de 1 a 160'},cc:{lo:0,hi:127,lab:'CC, de 0 a 127'},pc:{lo:0,hi:127,lab:'PC, de 0 a 127'}};
+const mOk=c=>c&&mTipos[c.tipo]&&Number.isInteger(c.num)&&c.num>=mTipos[c.tipo].lo&&c.num<=mTipos[c.tipo].hi&&/^#[0-9a-f]{6}$/i.test(c.cor);
+function mBotoes(){
+  const ler=k=>{try{const l=JSON.parse(store.get(k));return Array.isArray(l)?l:null}catch(e){return null}};
+  return ler('midipads')?.filter(mOk)||(ler('midicc')||[]).map(c=>({nome:c.nome,cor:'#0077ff',tipo:'cc',num:c.cc,val:c.val})).filter(mOk);
+}
+let mcmds=mBotoes(),mEdit=-1,mDrag=null;
+const mStore=()=>store.set('midipads',JSON.stringify(mcmds));
+/* botões que alternam: quais estão ligados (a pedaleira não informa o estado, então não é salvo) */
+const mOn=new WeakSet();
+const mAlterna=c=>c.tipo==='cc'&&Number.isInteger(c.val2)&&c.val2>=0&&c.val2<=127;
+const mMarca=(c,on)=>{on?mOn.add(c):mOn.delete(c);mRender()};
+async function mToggle(c){
+  const on=!mOn.has(c);mMarca(c,on);
+  if(!await mSend(0xB0,[c.num,on?c.val:c.val2],c.nome+(on?' ligado:':' desligado:')+' CC '+c.num+' = '+(on?c.val:c.val2)+',')) mMarca(c,!on);
+}
+async function mRun(c){
+  if(mAlterna(c))return mToggle(c);
+  if(c.tipo==='cc')return mSend(0xB0,[c.num,c.val],c.nome);
+  if(c.tipo==='pc'){
+    if(dirty&&!await ask('Há mudanças não gravadas. Se a pedaleira trocar de preset, elas serão perdidas. Enviar?','Enviar'))return;
+    return mSend(0xC0,[c.num],'PC '+c.num);
+  }
+  if(via!=='usb')return mSay('Conecte por USB na aba Pedaleira.');
+  mSay('Carregando preset '+c.num+'...');
+  await loadPreset(c.num-1);
+  mSay(liveNum===c.num-1?'Preset '+c.num+' carregado.':'O preset não foi trocado.');mRender();
+}
+function mRender(){
+  const box=$('mlist');box.textContent='';
+  mcmds.forEach((c,i)=>{
+    const alt=mAlterna(c),lig=mOn.has(c);
+    const pad=el('div',undefined,'pad'+((c.tipo==='preset'&&liveNum===c.num-1)||(alt&&lig)?' on':'')+(alt&&!lig?' off':''));pad.style.setProperty('--c',c.cor);pad.draggable=true;
+    const go=el('button',undefined,'go'),ed=el('button','✎','ed');
+    go.append(el('b',c.tipo==='preset'?String(c.num):c.tipo.toUpperCase()+' '+c.num),el('span',c.nome));
+    if(alt){go.append(el('small',lig?'LIGADO':'DESLIGADO'));go.setAttribute('aria-pressed',lig)}
+    go.onclick=()=>mRun(c);ed.setAttribute('aria-label','Configurar '+(c.nome||'quadrado'));ed.onclick=()=>mOpen(i);
+    pad.ondragstart=e=>{mDrag=i;e.dataTransfer.setData('text/plain',i)};
+    pad.ondragover=e=>e.preventDefault();
+    pad.ondragend=()=>{mDrag=null};
+    pad.ondrop=e=>{e.preventDefault();if(mDrag===null)return;mcmds.splice(i,0,mcmds.splice(mDrag,1)[0]);mDrag=null;$('medit').hidden=true;mStore();mRender()};
+    pad.append(go,ed);box.append(pad);
+  });
+  const add=el('div',undefined,'pad add'),b=el('button',undefined,'go');b.append(el('b','+'),el('span','Novo'));b.onclick=()=>mOpen(-1);add.append(b);box.append(add);
+}
+function mFields(){
+  const t=mTipos[$('mtype').value];$('mnlab').textContent=t.lab;$('mnum').min=t.lo;$('mnum').max=t.hi;$('mvbox').hidden=$('mvbox2').hidden=$('mtype').value!=='cc';
+}
+function mOpen(i){
+  mEdit=i;const c=mcmds[i]||{nome:'',cor:'#0077ff',tipo:'preset',num:(liveNum??0)+1,val:127,val2:0};
+  $('mname').value=c.nome;$('mcolor').value=c.cor;$('mtype').value=c.tipo;$('mnum').value=c.num;$('mval').value=c.val??127;$('mval2').value=c.val2??'';
+  mFields();$('mdel').hidden=i<0;$('medit').hidden=false;$('medit').scrollIntoView({block:'nearest'});
+}
+$('mtype').onchange=mFields;
+$('mcancel').onclick=()=>{$('medit').hidden=true};
+$('msave').onclick=()=>{
+  const tipo=$('mtype').value,t=mTipos[tipo],num=mInt('mnum',t.lo,t.hi),val=tipo==='cc'?mInt('mval',0,127):127;
+  const alterna=tipo==='cc'&&($('mval2').value!==''||$('mval2').validity.badInput),val2=alterna?mInt('mval2',0,127):null;
+  if(num===null||val===null||(alterna&&val2===null))return mSay(num===null?t.lab+'.':'O valor vai de 0 a 127.');
+  const c={nome:$('mname').value.trim(),cor:$('mcolor').value,tipo,num,val};
+  if(alterna)c.val2=val2;
+  if(mEdit<0)mcmds.push(c);else mcmds[mEdit]=c;
+  mStore();$('medit').hidden=true;mRender();mSay('Quadrado salvo.');
+};
+$('mdel').onclick=async()=>{
+  if(!await ask('Excluir este quadrado?','Excluir'))return;
+  mcmds.splice(mEdit,1);mStore();$('medit').hidden=true;mRender();
+};
+document.querySelector('[data-t=midi]').addEventListener('click',mRender);
+mRender();
+
+/* ---------- captura NAM A2 Lite (porte de jpfaria/mvave upload.py, licença MIT) ---------- */
+const NAM_K=[...Array(14).fill(6),15,15,...Array(7).fill(6)];
+const NAM_D=[1,3,7,17,41,101,239,1,3,7,17,41,101,239,1,13,1,3,7,17,41,101,239];
+function namModel(j){
+  const erro=()=>{throw new Error('só funciona com NAM A2 (Lite). NAM A1 e outros formatos não são aceitos')};
+  const sm=j?.config?.submodels?.[0]?.model,la=sm?.config?.layers;
+  if(j.architecture!=='SlimmableContainer'||sm?.architecture!=='WaveNet'||la?.length!==1)erro();
+  const l=la[0],same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(l.channels!==3||l.bottleneck!==3||l.input_size!==1||l.condition_size!==1||!same(l.kernel_sizes,NAM_K)||!same(l.dilations,NAM_D))erro();
+  if(l.head?.out_channels!==1||l.head.kernel_size!==16||l.head.bias!==true)erro();
+  if(l.activation?.length!==23||!l.activation.every(a=>a.type==='LeakyReLU'&&a.negative_slope===0.01))erro();
+  if(!same(l.gating_mode,Array(23).fill('none'))||!l.layer1x1?.active||l.head1x1?.active)erro();
+  if(Object.entries(l).some(([k,v])=>k.endsWith('_film')&&v?.active))erro();
+  if(sm.weights?.length!==1871||!sm.weights.every(Number.isFinite))erro();
+  return sm.weights;
+}
+function namBlob(weights,name){
+  let i=0;const take=n=>Array.from({length:n},()=>i++);
+  const rech=take(3),layers=NAM_K.map(k=>({k,cw:take(9*k),cb:take(3),mix:take(3),l1:take(9),lb:take(3)}));
+  const head=take(48),tail=take(2),order=[...rech];
+  for(const L of layers){
+    for(let t=0;t<L.k;t++)for(let j=0;j<3;j++)for(let o=0;o<3;o++)order.push(L.cw[o*3*L.k+j*L.k+t]);
+    order.push(...L.cb,...L.mix);
+    for(let j=0;j<3;j++)for(let o=0;o<3;o++)order.push(L.l1[o*3+j]);
+    order.push(...L.lb);
+  }
+  for(let t=0;t<16;t++)for(let j=0;j<3;j++)order.push(head[j*16+t]);
+  order.push(...tail);
+  /* estado de repouso da rede com entrada zero */
+  const f=Math.fround,w=weights.map(f);let x=[0,0,0],h=[0,0,0];const out=[];
+  layers.forEach((L,n)=>{
+    const a=[0,1,2].map(o=>{let acc=w[L.cb[o]];for(let t=0;t<L.k;t++){let d=0;for(let c=0;c<3;c++)d+=w[L.cw[o*3*L.k+c*L.k+t]]*x[c];acc=f(acc+d)}return f(acc>0?acc:acc*0.01)});
+    h=h.map((v,c)=>f(v+a[c]));
+    x=[0,1,2].map(o=>{let s=w[L.lb[o]];for(let j=0;j<3;j++)s+=w[L.l1[o*3+j]]*a[j];return f(x[o]+s)});
+    if(n<22)out.push(...x);
+  });
+  const floats=v=>{const b=new DataView(new ArrayBuffer(4*v.length));v.forEach((n,k)=>b.setFloat32(4*k,n,true));return [...new Uint8Array(b.buffer)]};
+  const txt=s=>[...s].map(c=>c.charCodeAt(0));
+  return [...txt('NAM\0'),...txt(name.padEnd(14,'\0')),100,150,80,40,0,0,...floats([150,-20,20,425,-15,15,1800,-10,10]),
+    ...floats(order.map(k=>weights[k])),...txt('BEND'),...Array(12).fill(0),...floats([...out,...h])];
+}
+function upFrame(field,bytes,space){
+  const len=bytes.length,sum=[...bytes,...le(field,4),...le((len<<8)|(space<<4),4)].reduce((s,b)=>s+b,1);
+  return [0xF0,0,0x32,0x09,...d7((0x41+8*len)|(0x40<<21)),2,...d7(field),...d7((len<<4)|space),...pack7([...bytes,(0xFB-sum)&255]),0xF7];
+}
+function namFrames(blob){const o=[];for(let i=0;i<blob.length;i+=1015)o.push(upFrame(i,blob.slice(i,i+1015),0));return o}
+let nam=null;
+const namSay=t=>$('namst').textContent=t;
+$('namfile').onchange=async()=>{
+  nam=null;const file=$('namfile').files[0];if(!file)return;
+  try{nam=namModel(JSON.parse(await file.text()));$('namname').value=cleanName(file.name.replace(/\.nam$/i,'')).slice(0,13);namSay('Arquivo aceito.')}
+  catch(e){namSay('Não dá para usar este arquivo: '+(e instanceof SyntaxError?'não é um .nam':e.message)+'.')}
+};
+async function namSend(slot){
+  if(via!=='usb')return namSay('Conecte por USB na aba Pedaleira.');
+  if(!nam)return namSay('Escolha um arquivo .nam primeiro.');
+  const name=cleanName($('namname').value).slice(0,13);
+  if(!name)return namSay('Dê um nome à captura.');
+  if(slot!==null&&!(Number.isInteger(slot)&&slot>=1&&slot<=120))return namSay('O slot vai de 1 a 120.');
+  if(slot!==null&&!await ask('Gravar "'+name+'" no slot '+slot+' de AMP? A captura que está nesse slot será apagada e o app não consegue fazer backup dela.','Gravar'))return;
+  const blob=namBlob(nam,name),ack=f=>hex(f)===ACK?true:undefined;
+  const msgs=[...namFrames(blob),slot===null?upFrame(0,[1],0xA):upFrame(slot-1,[0],0xF)];
+  const bs=[$('namtry'),$('namsave')];bs.forEach(b=>b.disabled=true);
+  try{
+    await queue(async()=>{for(const [i,m] of msgs.entries()){namSay('Enviando '+(i+1)+' de '+msgs.length+'...');await exchange(m,ack)}if(slot!==null)await wait(3000)});
+    namSay(slot===null?'Enviada para audição (temporário). Toque para conferir.':'Gravada no slot '+slot+' de AMP. Selecione esse modelo no bloco AMP.');
+  }catch(e){namSay('Falha no envio: '+e.message+'.')}
+  bs.forEach(b=>b.disabled=false);
+}
+$('namtry').onclick=()=>namSend(null);
+$('namsave').onclick=()=>namSend(+$('namslot').value);
+
+$('copylog').onclick=()=>navigator.clipboard.writeText($('log').textContent);
+
+/* ---------- IA ---------- */
+$('key').value=store.get('gkey')||'';$('keep').checked=!!store.get('gkey');
+const saveKey=()=>store.set('gkey',$('keep').checked?$('key').value.trim():null);
+$('key').onchange=saveKey;$('keep').onchange=saveKey;
+const catalogText=()=>CATALOG.blocks.filter(b=>b.name!=='VOL').map(b=>b.name+': '+b.models.map(m=>m.name+(m.knobs?.length?'('+m.knobs.join(',')+')':'')).join('; ')).join('\n');
+function montarPrompt(){
+  return 'Você é técnico de timbres de guitarra. Monte um timbre para a pedaleira M-VAVE MK-300 usando SOMENTE os blocos, modelos e parâmetros do catálogo, com os nomes exatamente como estão.\n'+
+  'Valores: 0 a 100 na maioria; Speed em Hz vezes 10; Time de delay em ms; bandas de EQ e Thd em dB; Sync 0 ou 1. Se o som vai para um amplificador pela entrada, não use AMP nem CAB.\n'+
+  'Informe todos os parâmetros de cada efeito e use cada bloco no máximo uma vez. Responda só JSON: {"nome":"até 16 caracteres","resumo":"texto curto","cadeia":[{"bloco":"DS","modelo":"nome","parametros":{"Gain":50}}],"dicas":"texto curto"}\n\n'+
+  'Guitarra: '+$('guitar').value+'\nCaptadores: '+$('pickups').value+'\nSaída: '+$('out').value+'\nEstilo: '+$('style').value+'\nPedido: '+$('wish').value+'\n\nCATÁLOGO\n'+catalogText();
+}
+/* só aceita o que existe no catálogo */
+function validate(t){
+  const chain=[],ignored=[];
+  for(const s of t.cadeia||[]){
+    const m=catBlock(s.bloco)?.models.find(x=>x.name===s.modelo);
+    if(!m){ignored.push(s.bloco+' '+s.modelo);continue}
+    const params=Object.entries(s.parametros||{}).filter(([k,v])=>(m.knobs||[]).includes(k)&&Number.isFinite(v)).map(([k,v])=>[k,Math.round(v)]);
+    chain.push({block:s.bloco,name:m.name,params});
+  }
+  if(!chain.length)throw new Error('a IA não devolveu efeitos válidos. Tente de novo.');
+  return {nome:String(t.nome||'Sem nome').slice(0,16),resumo:String(t.resumo||''),dicas:String(t.dicas||''),chain,ignored};
+}
+function showTone(t,canSave){
+  const box=$('result');box.hidden=false;box.textContent='';
+  box.append(el('h2',t.nome),el('p',t.resumo));
+  const row=el('div',undefined,'chain');t.chain.forEach(b=>row.append(card(b)));
+  box.append(row,el('p',t.dicas,'mut'));
+  if(t.ignored.length)box.append(el('p','Ignorado por não existir na MK-300: '+t.ignored.join(', '),'mut'));
+  const test=el('button','Testar na pedaleira','pri'),info=el('p',undefined,'mut');
+  test.onclick=async()=>{
+    if(!await ask('Abaixe o volume antes. O preset atual será alterado temporariamente. Continuar?','Continuar'))return;
+    test.disabled=true;info.textContent='Enviando...';
+    try{await applyTone(t);info.textContent='Aplicado. Ajuste os knobs na aba Conexão. Nada foi salvo.'}
+    catch(e){info.textContent='Falha: '+e.message+'. Use Voltar ao preset salvo.'}
+    test.disabled=false;
+  };
+  box.append(test,' ',info);
+  if(canSave){const b=el('button','Salvar em Meus timbres','pri');b.onclick=()=>{const l=lib();l.push(t);store.set('tones',JSON.stringify(l));b.textContent='Salvo';b.disabled=true;renderLib()};box.append(b)}
+}
+$('gen').onclick=async()=>{
+  const key=$('key').value.trim();
+  if(!key){$('genst').textContent='Cole sua chave do Gemini primeiro.';return}
+  $('gen').disabled=true;$('genst').textContent='Criando...';
+  try{
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+$('model').value+':generateContent',{method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{parts:[{text:montarPrompt()}]}],generationConfig:{responseMimeType:'application/json'}})});
+    const j=await r.json();
+    if(!r.ok)throw new Error(r.status===429?'limite gratuito atingido. Espere um pouco.':j.error?.message||'erro '+r.status);
+    const text=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+    showTone(validate(JSON.parse(text)),true);$('genst').textContent='';
+  }catch(e){$('genst').textContent='Falha: '+e.message}
+  $('gen').disabled=false;
+};
+
+/* ---------- biblioteca ---------- */
+function lib(){try{return JSON.parse(store.get('tones'))||[]}catch(e){return []}}
+const putLib=l=>{const j=JSON.stringify(l);store.set('tones',j);return store.get('tones')===j};
+function download(data,file){const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download=file;a.click()}
+function renderLib(){
+  const box=$('list');box.textContent='';
+  lib().forEach((t,i)=>{
+    const p=el('div',undefined,'row'),preset=t.tipo==='preset';
+    const open=el('button','Abrir');open.onclick=()=>{if(preset)openPreset(t);else{showTone(t,false);document.querySelector('[data-t=ia]').click()}};
+    const one=el('button','Exportar');one.onclick=()=>download([t],t.nome.replace(/[^\p{L}\p{N} _-]/gu,'')+'.json');
+    const ren=el('button','Renomear');ren.onclick=async()=>{const n=(await dialogo('Novo nome','Renomear',t.nome))?.trim();if(!n)return;const l=lib();l[i].nome=n.slice(0,20);putLib(l);renderLib()};
+    const del=el('button','Excluir');del.onclick=async()=>{if(!await ask('Excluir '+t.nome+'?','Excluir'))return;const l=lib();l.splice(i,1);putLib(l);renderLib()};
+    p.append(el('span',t.nome+(preset?' (preset)':' (IA)')),open,ren,one,del);box.append(p);
+  });
+  if(!box.childNodes.length)box.append(el('p','Nenhum timbre salvo. Salve o preset atual na aba Pedaleira ou importe um arquivo.','mut'));
+}
+/* aceita só o que existe no catálogo */
+function clean(t){
+  if(!t||typeof t.nome!=='string'||!Array.isArray(t.chain))return null;
+  const nome=t.nome.slice(0,20);
+  if(t.tipo==='preset'){
+    const seen=new Set();
+    const chain=t.chain.filter(s=>s&&BLOCKS.includes(s.block)&&!seen.has(s.block)&&seen.add(s.block)&&Number.isInteger(s.model)&&s.model>=0&&s.model<128)
+      .map(s=>({block:s.block,on:!!s.on,model:s.model,knobs:Array.from({length:12},(_,k)=>Math.max(-32768,Math.min(32767,Math.round(+s.knobs?.[k]||0))))}));
+    return chain.length?{tipo:'preset',nome,color:/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#ffb020',vol:Math.max(0,Math.min(100,Math.round(+t.vol||0))),bpm:+t.bpm||120,chain}:null;
+  }
+  const chain=t.chain.filter(s=>s&&catBlock(s.block)?.models.some(m=>m.name===s.name)&&Array.isArray(s.params));
+  return chain.length?{nome,resumo:String(t.resumo||''),dicas:String(t.dicas||''),chain,ignored:[]}:null;
+}
+$('export').onclick=()=>download(lib(),'meus_timbres.json');
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];if(!f)return;
+  try{
+    const data=JSON.parse(await f.text()),all=Array.isArray(data)?data:[data],l=lib(),have=new Set(l.map(x=>JSON.stringify(x)));
+    let add=0,bad=0;
+    for(const x of all){const t=clean(x);if(!t){bad++;continue}const k=JSON.stringify(t);if(!have.has(k)){have.add(k);l.push(t);add++}}
+    $('libst').textContent=putLib(l)?add+' importado(s), '+(all.length-add-bad)+' repetido(s), '+bad+' inválido(s).':'O navegador não deixou salvar.';
+    renderLib();
+  }catch(e){$('libst').textContent='Este arquivo não é um JSON de timbres válido.'}
+  $('file').value='';
+};
+renderLib();
+
+/* ---------- áudio: afinador, loop e gravação ---------- */
+let ac,stream,srcNode,devId='';
+async function input(){
+  ac=ac||new AudioContext();await ac.resume();
+  if(!stream){
+    stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:devId?{exact:devId}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    srcNode=ac.createMediaStreamSource(stream);
+    const list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
+    document.querySelectorAll('.dev').forEach(sel=>{sel.textContent='';for(const d of list){const o=el('option',d.label||'Entrada');o.value=d.deviceId;sel.append(o)}sel.value=stream.getAudioTracks()[0].getSettings().deviceId});
+  }
+  return srcNode;
+}
+const noInput=id=>e=>{$(id).textContent='Sem acesso ao áudio. Permita o microfone no navegador e escolha a entrada. ('+e.message+')'};
+document.querySelectorAll('.dev').forEach(sel=>sel.onchange=async()=>{
+  if(capL||capR){sel.value=devId;return}
+  stopTuner();stream?.getTracks().forEach(t=>t.stop());stream=null;devId=sel.value;await input().catch(noInput('hz'));
+});
+
+/* afinador */
+let an=null,raf=0;
+function pitch(b,sr){
+  if(Math.sqrt(b.reduce((s,v)=>s+v*v,0)/b.length)<.008)return 0;
+  const min=Math.floor(sr/1200),max=Math.floor(sr/30),N=b.length-max,d=new Float32Array(max+1);let sum=0;d[0]=1;
+  for(let t=1;t<=max;t++){let x=0;for(let i=0;i<N;i+=2){const q=b[i]-b[i+t];x+=q*q}sum+=x;d[t]=x*t/(sum||1)}
+  for(let t=min;t<max;t++)if(d[t]<.15){while(t+1<max&&d[t+1]<d[t])t++;const a=d[t-1],c=d[t+1],k=a+c-2*d[t];return sr/(t+(k?(a-c)/(2*k):0))}
+  return 0;
+}
+function stopTuner(){cancelAnimationFrame(raf);if(an){srcNode?.disconnect(an);an=null}$('tune').textContent='Ligar afinador';$('note').textContent='–';$('note').className='big'}
+$('tune').onclick=async()=>{
+  if(an)return stopTuner();
+  try{const src=await input();an=ac.createAnalyser();an.fftSize=8192;src.connect(an)}catch(e){return noInput('hz')(e)}
+  $('tune').textContent='Desligar';const buf=new Float32Array(an.fftSize);let last=0;
+  const tick=t=>{if(!an)return;raf=requestAnimationFrame(tick);if(t-last<90||!$('afi').classList.contains('on'))return;last=t;
+    an.getFloatTimeDomainData(buf);const f=pitch(buf,ac.sampleRate);if(!f)return;
+    const m=69+12*Math.log2(f/440),n=Math.round(m),c=Math.round((m-n)*100);
+    $('note').textContent=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][n%12]+(Math.floor(n/12)-1);
+    $('note').className='big'+(Math.abs(c)<=4?' ok':'');$('needle').style.left=50+c+'%';
+    $('hz').textContent=f.toFixed(1)+' Hz, '+(Math.abs(c)<=4?'afinado':c<0?'baixo: aperte a corda':'alto: afrouxe a corda')};
+  raf=requestAnimationFrame(tick);
+};
+
+/* captura de amostras */
+async function capture(){
+  const src=await input(),p=ac.createScriptProcessor(2048,1,1),parts=[];
+  p.onaudioprocess=e=>parts.push(e.inputBuffer.getChannelData(0).slice());src.connect(p);p.connect(ac.destination);
+  return ()=>{src.disconnect(p);p.disconnect();const out=new Float32Array(parts.reduce((s,a)=>s+a.length,0));let o=0;for(const a of parts){out.set(a,o);o+=a.length}return out};
+}
+function wav(d,sr){
+  const v=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,d.length*2,true);
+  d.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));return URL.createObjectURL(new Blob([v],{type:'audio/wav'}));
+}
+
+/* loop: a 1ª gravação define o tamanho, as outras somam camadas */
+let layers=[],player=null,t0=0,capL=null,capR=null,startPos=0,busyL=false;
+const mix=()=>{const m=new Float32Array(layers[0].length);for(const l of layers)l.forEach((v,i)=>m[i]+=v);return m};
+function stopLoop(){player?.stop();player=null;$('lplay').textContent='Tocar'}
+function playLoop(){
+  const keep=player?(ac.currentTime-t0)%player.buffer.duration:0;stopLoop();if(!layers.length)return;
+  const m=mix(),b=ac.createBuffer(1,m.length,ac.sampleRate);b.copyToChannel(m,0);
+  player=ac.createBufferSource();player.buffer=b;player.loop=true;player.connect(ac.destination);player.start(0,keep);t0=ac.currentTime-keep;$('lplay').textContent='Parar';
+}
+$('lrec').onclick=async()=>{
+  if(busyL)return;busyL=true;
+  try{
+    if(!capL){
+      if(layers.length&&!player)playLoop();
+      capL=await capture();startPos=player?(ac.currentTime-t0)%player.buffer.duration:0;
+      $('lrec').textContent='Fechar gravação';$('lst').textContent='Gravando...';
+    }else{
+      const d=capL();capL=null;
+      if(!layers.length){if(d.length)layers.push(d)}
+      else{const len=layers[0].length,l=new Float32Array(len),off=Math.round((startPos-$('lat').value/1000)*ac.sampleRate);d.forEach((v,i)=>l[(((off+i)%len)+len)%len]+=v);layers.push(l)}
+      playLoop();$('lrec').textContent='Nova camada';$('lst').textContent=layers.length+' camada(s), '+(layers[0].length/ac.sampleRate).toFixed(1)+' s.';
+    }
+  }catch(e){noInput('lst')(e)}
+  busyL=false;
+};
+const resetLoop=()=>{if(capL){capL();capL=null}$('lrec').textContent=layers.length?'Nova camada':'Gravar loop';$('lst').textContent=layers.length?layers.length+' camada(s).':'Loop vazio.'};
+$('lplay').onclick=()=>{if(player){stopLoop();resetLoop()}else playLoop()};
+$('lundo').onclick=()=>{resetLoop();layers.pop();if(player)playLoop();resetLoop()};
+$('lclear').onclick=async()=>{if(layers.length&&!await ask('Apagar o loop inteiro?','Apagar'))return;stopLoop();layers=[];resetLoop()};
+$('lsave').onclick=()=>{if(!layers.length)return;const a=el('a');a.href=wav(mix(),ac.sampleRate);a.download='loop.wav';a.click()};
+$('lat').oninput=()=>{$('latv').textContent=$('lat').value};
+
+/* gravação */
+let takes=0,busyR=false;
+$('rec').onclick=async()=>{
+  if(busyR)return;busyR=true;
+  try{
+    if(!capR){capR=await capture();$('rec').textContent='Parar gravação';$('rst').textContent='Gravando...'}
+    else{const d=capR();capR=null;const url=wav(d,ac.sampleRate),row=el('div',undefined,'row'),au=el('audio'),a=el('a','Baixar'),x=el('button','Excluir'),name='Gravação '+(++takes);
+      au.controls=true;au.src=url;a.href=url;a.download=name+'.wav';x.onclick=()=>{URL.revokeObjectURL(url);row.remove()};
+      row.append(el('span',name),au,a,x);$('takes').prepend(row);$('rec').textContent='Gravar';$('rst').textContent='Gravação pronta.'}
+  }catch(e){noInput('rst')(e)}
+  busyR=false;
+};
+
+</script><style>[hidden]{display:none!important}</style>
+<script>
+/* Black Box: MIDI pela tabela oficial do firmware V22. A MK-300 acima não muda. */
+(()=>{
+const hash=location.hash.slice(1),model=['mk300','bb'].includes(hash)?hash:(store.get('pedal')==='bb'?'bb':'mk300');
+$('pedal').value=model;let changed=false;
+$('pedal').onchange=async()=>{const v=$('pedal').value;
+  if((dirty||layers.length||takes||changed)&&!await ask('Trocar de modelo recarrega a página. Mudanças não salvas, loops e gravações serão perdidos.','Trocar')){$('pedal').value=model;return}
+  store.set('pedal',v);location.hash=v;location.reload()};
+if(model!=='bb')return;
+
+const w=s=>s.split(' ').filter(Boolean),num=p=>Array.from({length:20},(_,i)=>p+' '+(i+1));
+const drive=w('Gate Gain Tone Level'),mod=(m,l)=>Object.fromEntries(m.split('|').map((n,i)=>[n,w(l[i])]));
+const make=(on,type,par,o)=>({on,type,par,models:Object.keys(o),knobs:Object.values(o)});
+const time=x=>['Time','Fb','Mix',...w(x)],rv=x=>['Decay','Mix',...w(x)];
+const SPEC={
+ FX:make(0,48,54,{'Noise Gate':['Gate'],Boost:w('Gate Gain'),Compress:w('Gate Sustain Attack Level'),'AI Gate MS':w('Gate Bias'),'MW-808':drive,'MW-GOLD':drive,'MW-OCD':w('Gate Gain Tone LP/HP Version Level'),'MW-RAT':w('Gate Gain Filter Level'),'MW-MUFF':w('Gate Sustain Tone Level'),'MW-FACE':w('Gate Fuzz Level')}),
+ AMP:make(1,49,60,Object.fromEntries(num('AMP').map(n=>[n,w('Gain Level Bass Middle Treble')]))),
+ CAB:make(5,53,84,Object.fromEntries(num('CAB').map(n=>[n,w('Volume Lcut Hcut')]))),
+ MOD:make(2,50,66,mod('Chorus|Phaser|Tremolo|Flanger|Vibrato|Univibe|Autofilter',['Speed Depth Mix','Speed MidCut Reso Fb','Speed Depth Level','Speed Depth Fb Mix','Speed Depth','Speed Depth Mix','Speed Min Max Mix Fb'])),
+ DLY:make(3,51,72,{Analog:time('Phaser Pitch'),Duck:time('Unpack Speed Depth'),dTape:time('Grit Speed Depth'),Dual:time('T-Mode Speed Depth'),Lofi:time('Grit Speed Depth')}),
+ REV:make(4,52,78,{Room:rv('HPass LPass Depth'),Hall:rv('HPass LPass Depth'),Swell:rv('HPass LPass RiseT'),Spring:rv('HPass LPass Combs'),Shimmer:rv('Tone Pitch Amt'),Cloud:rv('HPass LPass Diff')})
+};
+const TOT=80,int=(v,lo,hi,d)=>Number.isFinite(+v)?Math.max(lo,Math.min(hi,Math.round(+v))):d;
+const block=b=>({block:b,on:b==='AMP'||b==='CAB',model:0,knobs:Array(6).fill(50)});
+const fresh=(slot=1)=>({nome:'Preset '+slot,slot,dicas:'',chain:Object.keys(SPEC).map(block)});
+function fix(t){
+  if(!t||typeof t.nome!=='string'||!Array.isArray(t.chain))return null;
+  const seen=new Set(),chain=[],eq=t.chain.find(s=>s?.block==='EQ');
+  for(const s of t.chain){const c=s&&Object.hasOwn(SPEC,s.block)&&SPEC[s.block];if(!c||seen.has(s.block))continue;seen.add(s.block);
+    const k=Array.from({length:6},(_,i)=>int(s.knobs?.[i],0,100,50));
+    if(s.block==='AMP'&&eq&&s.knobs?.length===2)eq.knobs?.forEach((v,i)=>k[2+i]=int(v,0,100,50));
+    chain.push({block:s.block,on:!!s.on,model:int(s.model,0,c.models.length-1,0),knobs:k})}
+  for(const b in SPEC)if(!seen.has(b))chain.push({...block(b),on:false});
+  return {nome:t.nome.slice(0,20),slot:int(t.slot,1,TOT,1),dicas:String(t.dicas||''),chain};
+}
+const read=()=>{try{return JSON.parse(store.get('bbtones')).map(fix).filter(Boolean)}catch(e){return []}};
+const write=l=>{const j=JSON.stringify(l);store.set('bbtones',j);return store.get('bbtones')===j};
+let cur=fresh();try{cur=fix(JSON.parse(store.get('bbdraft')))||cur}catch(e){}
+let dial=cur.slot-1,onPedal=null,out=null,dev=null,sel='AMP',onlyScreen=false;
+const keep=()=>{changed=true;store.set('bbdraft',JSON.stringify(cur))};
+const st=t=>$('st').textContent=t,copy=o=>JSON.parse(JSON.stringify(o));
+
+/* envio: uma fila só, e no arraste vale o último valor */
+const ch=el('input');ch.type='number';ch.min=1;ch.max=16;ch.value=store.get('bbch')||1;ch.onchange=()=>{ch.value=int(ch.value,1,16,1);store.set('bbch',ch.value)};
+const send=(status,...d)=>{if(!out)return;return queue(async()=>{await out([status+int(ch.value,1,16,1)-1,...d]);await wait(20)}).catch(e=>st('Falha no envio: '+e.message))};
+const waiting=new Map();
+function cc(n,v){if(!out)return;const first=!waiting.has(n);waiting.set(n,v);
+  if(first)queue(async()=>{const x=waiting.get(n);waiting.delete(n);await out([0xB0+int(ch.value,1,16,1)-1,n,x]);await wait(20)}).catch(e=>st('Falha no envio: '+e.message))}
+const to127=v=>Math.round(v*127/100);
+function sendBlock(s){const c=SPEC[s.block];cc(c.type,s.model);c.knobs[s.model].forEach((k,i)=>cc(c.par+i,to127(s.knobs[i])))}
+
+/* conexão */
+$('usb').onclick=async()=>{
+  if(!navigator.requestMIDIAccess)return st('Este navegador não tem Web MIDI. Use Chrome ou Edge.');
+  try{const m=await navigator.requestMIDIAccess(),p=$('pout');
+    const fill=()=>{p.textContent='';for(const o of m.outputs.values()){const x=el('option',o.name);x.value=o.id;p.append(x);if(/composite|black ?box|usb-?midi|sinco/i.test(o.name))x.selected=true}};
+    const use=()=>{const o=m.outputs.get(p.value);out=o?async b=>o.send(b):null;st(o?'USB: enviando para '+o.name+'.':'Nenhuma porta MIDI. Confira o cabo de dados.');draw()};
+    fill();p.onchange=use;m.onstatechange=e=>{if(e.port.type==='output'){fill();if(!dev)use()}};
+    dev?.gatt.disconnect();dev=null;$('ports').hidden=false;use();
+  }catch(e){st('Acesso MIDI negado: '+e.message)}
+};
+const SVC='03b80e5a-ede8-4b33-a751-6ce34ec4c700',CHR='7772e5db-3868-4112-a1a9-f2669d106bf3';
+$('bt').onclick=async()=>{
+  if(!navigator.bluetooth)return st('Este navegador não tem Bluetooth. Use Chrome ou Edge.');
+  try{const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC]});
+    st('Conectando a '+(d.name||'dispositivo')+'...');
+    const c=await(await(await d.gatt.connect()).getPrimaryService(SVC)).getCharacteristic(CHR);
+    dev?.gatt.disconnect();dev=d;$('ports').hidden=true;
+    d.addEventListener('gattserverdisconnected',()=>{if(dev!==d)return;dev=out=null;st('O Bluetooth caiu. Conecte de novo.');draw()});
+    out=b=>{const t=Date.now()&8191;return c.writeValueWithoutResponse(new Uint8Array([128|t>>7,128|t&127,...b]))};
+    st('Bluetooth conectado a '+(d.name||'dispositivo')+'.');draw();
+  }catch(e){st(e.name==='NotFoundError'&&/cancel/i.test(e.message)?'Nenhum dispositivo escolhido.':'Falha no Bluetooth MIDI: '+e.message+' Se o serviço não for encontrado, use o cabo USB.')}
+};
+
+/* roda de presets: a mesma da MK-300 */
+const nameOf=n=>n===cur.slot-1?cur.nome:read().find(x=>x.slot===n+1)?.nome||'';
+paintDial=()=>{slots.forEach((b,i)=>{const k=(dial+i-4+TOT)%TOT;b.firstChild.textContent=k+1;b.className='slot'+(i===4?' sel':'')+(k===onPedal?' live':'');b.title=nameOf(k)});
+  $('go').textContent='';$('go').append(el('b',String(dial+1)),el('span',nameOf(dial)),el('small',dial===onPedal?'na pedaleira':'carregar'))};
+turn=d=>{dial=(dial+d+TOT)%TOT;paintDial()};
+loadPreset=async n=>{
+  if(changed&&n!==cur.slot-1&&!await ask('Descartar as mudanças não salvas na tela?','Descartar'))return;
+  if(n!==cur.slot-1){cur=copy(read().find(x=>x.slot===n+1)||fresh(n+1));changed=false;store.set('bbdraft',JSON.stringify(cur))}
+  dial=n;if(out){await send(0xC0,n);onPedal=n;st('Preset '+(n+1)+' chamado na pedaleira.')}draw()};
+$('go').onclick=()=>loadPreset(dial);
+
+/* cadeia de sinal e editor */
+moveBlock=(a,b)=>{const c=cur.chain,i=c.findIndex(x=>x.block===a),j=c.findIndex(x=>x.block===b);if(i<0||j<0)return;c.splice(j,0,c.splice(i,1)[0]);sel=a;keep();draw()};
+function draw(){
+  const box=$('preset');box.hidden=false;box.textContent='';paintDial();
+  const title=()=>'Preset '+String(cur.slot).padStart(3,'0')+': '+cur.nome,h=el('h2',title());
+  const n=el('input');n.value=cur.nome;n.maxLength=20;n.setAttribute('aria-label','Nome do preset');n.oninput=()=>{cur.nome=n.value;h.textContent=title();keep();paintDial()};
+  const save=el('button','Salvar em Meus presets','pri'),all=el('button','Enviar timbre para a pedaleira');
+  save.onclick=async()=>{const l=read(),i=l.findIndex(x=>x.slot===cur.slot);
+    if(i>=0&&!await ask('Substituir "'+l[i].nome+'" na posição '+cur.slot+'?','Substituir'))return;
+    i>=0?l[i]=copy(cur):l.push(copy(cur));const ok=write(l);if(ok)changed=false;st(ok?'Preset salvo neste navegador.':'O navegador não deixou salvar.');list()};
+  all.disabled=!out;all.onclick=()=>{cur.chain.forEach(sendBlock);st('Modelos e controles enviados. Confira o liga/desliga e salve no botão da pedaleira.')};
+  const row=el('div',undefined,'row'),nm=el('span');nm.append(n);row.append(nm,save,all);
+  const only=el('label',' Acertar o liga/desliga só na tela'),ck=el('input');ck.type='checkbox';ck.style.width='auto';ck.checked=onlyScreen;ck.onchange=()=>onlyScreen=ck.checked;only.prepend(ck);
+  const sig=el('div',undefined,'sig');sig.append(el('span','Guitarra','jack'));
+  for(const s of cur.chain){
+    const node=el('div',undefined,'node'+(s.on?'':' off')+(s.block===sel?' sel':''));node.style.setProperty('--c',COR[s.block]);node.dataset.block=s.block;
+    const pick=el('button',undefined,'name');pick.append(el('b',s.block),el('span',SPEC[s.block].models[s.model]));pick.onclick=()=>{sel=s.block;draw()};
+    const pw=el('button',s.on?'Ligado':'Desligado','pw'+(s.on?' lit':''));pw.setAttribute('aria-pressed',s.on);
+    pw.onclick=()=>{s.on=!s.on;if(!onlyScreen)send(0xB0,SPEC[s.block].on,0);keep();draw()};
+    node.append(el('div','••••','grip'),pick,pw);dragPedal(node,s.block);sig.append(node);
+  }
+  sig.append(el('span','Saída','jack'));
+  const s=cur.chain.find(x=>x.block===sel),c=SPEC[sel],ed=el('div',undefined,'blk'),m=el('select'),ks=el('div',undefined,'ctls');
+  m.setAttribute('aria-label','Modelo de '+sel);c.models.forEach((t,i)=>{const o=el('option',t);o.value=i;m.append(o)});m.value=s.model;
+  m.onchange=()=>{s.model=+m.value;sendBlock(s);keep();draw()};
+  /* o caractere invisível evita que control() aplique as escalas da MK-300 */
+  c.knobs[s.model].forEach((k,i)=>ks.append(control('BB',k[0]+'\u200b'+k.slice(1),s.knobs[i],v=>{s.knobs[i]=v;cc(c.par+i,to127(v));keep()},false)));
+  ed.append(el('b',sel),m,ks);
+  box.append(h,row);if(cur.dicas)box.append(el('p',cur.dicas,'mut'));
+  box.append(el('p','A Black Box não informa o que está nela: a tela mostra a cópia guardada neste app. Arrastar os blocos muda só a tela.','mut'),only,sig,ed);
+}
+
+$('sub').textContent='para Black Box · versão 32';
+$('sub').closest('main').querySelector(':scope>p.mut').textContent='Controle por USB ou Bluetooth MIDI (tabela do firmware V22). Use na pedaleira o mesmo canal escolhido aqui. Para gravar, salve pelo botão dela.';
+for(const t of ['midi','cap','lib'])document.querySelector('nav [data-t='+t+']').hidden=true;
+const con=$('con');con.querySelector('.card p.mut').textContent='Use Chrome ou Edge e feche o app da M-VAVE antes.';
+const chl=el('label','Canal MIDI (1 a 16)');chl.append(ch);$('st').before(chl);
+$('pin').hidden=$('usbread').hidden=$('scan').hidden=$('demo').hidden=true;$('pin').previousElementSibling.hidden=true;
+const saved=el('div',undefined,'card');$('preset').after(saved);
+function list(){
+  saved.textContent='';saved.append(el('h2','Meus presets da Black Box'));
+  for(const t of read().sort((a,b)=>a.slot-b.slot)){const row=el('div',undefined,'row'),o=el('button','Abrir'),x=el('button','Excluir');
+    o.onclick=()=>loadPreset(t.slot-1);
+    x.onclick=async()=>{if(!await ask('Excluir '+t.nome+'?','Excluir'))return;write(read().filter(y=>y.slot!==t.slot));list();paintDial()};
+    row.append(el('span',t.slot+'. '+t.nome),o,x);saved.append(row)}
+  const ex=el('button','Exportar todos'),lab=el('label','Importar presets'),im=el('input');im.type='file';im.accept='.json';lab.append(im);
+  ex.onclick=()=>download(read(),'presets_blackbox.json');
+  im.onchange=async()=>{try{const l=read();for(const t of [].concat(JSON.parse(await im.files[0].text())).map(fix).filter(Boolean))if(!l.some(x=>x.slot===t.slot))l.push(t);
+      if(!write(l))throw 0;list();paintDial()}catch(e){st('Não foi possível importar este arquivo.')}};
+  saved.append(ex,lab);
+}
+$('result').hidden=true;
+$('gen').onclick=async()=>{
+  const key=$('key').value.trim(),g=$('genst');if(!key){g.textContent='Cole sua chave do Gemini primeiro.';return}
+  if(changed&&!await ask('A IA vai substituir o timbre não salvo. Continuar?','Continuar'))return;
+  $('gen').disabled=true;g.textContent='Criando...';
+  const prompt='Monte um timbre para a pedaleira M-VAVE Black Box. Use só estes blocos; model é o índice (começa em 0) e knobs são valores de 0 a 100 na ordem dos nomes do modelo. AMP e CAB numerados não têm nomes conhecidos.\n'+JSON.stringify(SPEC)+
+    '\nResponda só JSON: {"nome":"","dicas":"texto curto","chain":[{"block":"AMP","on":true,"model":0,"knobs":[50,50,50,50,50]}]}\n'+['guitar','pickups','out','style','wish'].map(id=>id+': '+$(id).value).join('\n');
+  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+$('model').value+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'erro '+r.status);
+    const t=fix(JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join('')));if(!t)throw new Error('a IA não devolveu um timbre válido');
+    cur={...t,slot:cur.slot};keep();draw();g.textContent='';document.querySelector('[data-t=con]').click();
+  }catch(e){g.textContent='Falha: '+e.message}
+  $('gen').disabled=false;
+};
+draw();list();
+})();
+</script>
+</body></html>
