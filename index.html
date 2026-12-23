@@ -1158,15 +1158,18 @@ function ampero(model){
   const fresh=()=>({nome:'',s:IDS.map(()=>({m:'Vazio',on:false})),q:[50,50,50],vol:50,exp:0,scene:0});
   let cur=db.p[db.slot]||fresh(),dial=db.slot,onPedal=null,out=null;
   const keep=()=>{db.p[db.slot]=cur;store.set(key,JSON.stringify(db))},st=t=>$('st').textContent=t;
-  const send=b=>{if(!out){st('Conecte a pedaleira por USB.');return}return queue(async()=>{out.send(b);await wait(20)}).catch(e=>st('Falha no envio: '+e.message))};
+  const send=b=>{if(!out){if(!semPedal)st('Conecte a pedaleira por USB.');return}return queue(async()=>{out.send(b);await wait(20)}).catch(e=>st('Falha no envio: '+e.message))};
   const waiting=new Map();
   const cc=(n,v)=>{if(!out)return;const first=!waiting.has(n);waiting.set(n,v);if(first)queue(async()=>{const x=waiting.get(n);waiting.delete(n);out.send([0xB0,n,x]);await wait(20)}).catch(e=>st('Falha no envio: '+e.message))};
   $('sub').textContent='para Ampero II '+(stage?'Stage':'Stomp');
   $('sub').closest('main').querySelector(':scope>p.mut').textContent='Controle por USB MIDI. Trocar de modelo, reordenar e editar todos os parâmetros não está na tabela MIDI da Hotone: faça na pedaleira e salve por ela.';
     $('con').querySelector('.card p.mut').textContent='Use Chrome ou Edge no computador ou Android (cabo OTG).';
-  for(const id of ['bt','pin','usbread','scan','demo'])$(id).hidden=true;
+  for(const id of ['bt','pin','usbread','scan'])$(id).hidden=true;
+  let semPedal=false;
+  $('demo').onclick=()=>{semPedal=true;out=null;onPedal=null;$('ports').hidden=true;st('Editando sem pedaleira.');draw();paintDial()};
   $('pin').previousElementSibling.hidden=true;
   $('usb').onclick=async()=>{
+    semPedal=false;
     if(!navigator.requestMIDIAccess)return st('Este navegador não tem Web MIDI.');
     try{const m=await navigator.requestMIDIAccess(),p=$('pout');
       const use=()=>{out=m.outputs.get(p.value)||null;st(out?'USB: enviando para '+out.name+'.':'Nenhuma porta MIDI. Confira o cabo.')};
@@ -1344,7 +1347,8 @@ $('sub').closest('main').querySelector(':scope>p.mut').textContent='Controle por
 extras('bb',()=>cur,t=>{const f=fix(t);if(!f)return false;cur={...f,slot:cur.slot};keep();draw();return true});
 const con=$('con');con.querySelector('.card p.mut').textContent='Use Chrome ou Edge e feche o app da M-VAVE antes.';
 const chl=el('label','Canal MIDI (1 a 16)');chl.append(ch);$('st').before(chl);
-$('pin').hidden=$('usbread').hidden=$('scan').hidden=$('demo').hidden=true;$('pin').previousElementSibling.hidden=true;
+$('pin').hidden=$('usbread').hidden=$('scan').hidden=true;
+$('demo').onclick=()=>{dev?.gatt.disconnect();dev=out=null;onPedal=null;$('ports').hidden=true;st('Editando sem pedaleira.');draw();paintDial()};$('pin').previousElementSibling.hidden=true;
 const saved=el('div',undefined,'card');$('preset').after(saved);
 function list(){
   saved.textContent='';saved.append(el('h2','Meus presets da Black Box'));
