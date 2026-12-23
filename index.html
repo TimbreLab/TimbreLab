@@ -1153,6 +1153,9 @@ function ampero(model){
   const stage=model==='a2g',per=stage?5:3,TOT=300,key='amp_'+model,pad=n=>String(n).padStart(2,'0');
   const label=n=>stage?'P'+pad(Math.floor(n/per)+1)+'-'+(n%per+1):'A'+pad(Math.floor(n/per))+'-'+(n%per+1);
   const COR={'Vazio':'#555b66',DYN:'#19c3d6',EQ:'#19c3d6',FREQ:'#3b6cff',AMP:'#3b6cff',WAH:'#9b4dff',VOL:'#9b4dff',DRV:'#e5383b',DLY:'#e5383b',IR:'#d9dee8','PRE AMP':'#2fbf5b',MOD:'#2fbf5b',CAB:'#d9a528',RVB:'#d9a528','FX LOOP':'#e8d21d',CLONE:'#e8d21d'};
+  const PAR={DYN:['Sustain','Level'],EQ:['Grave','Médio','Agudo','Level'],FREQ:['Freq','Reso','Mix'],AMP:['Gain','Bass','Middle','Treble','Presence','Master'],'PRE AMP':['Gain','Bass','Middle','Treble','Level'],WAH:['Posição','Level'],VOL:['Volume'],DRV:['Gain','Tone','Level'],CAB:['Level','Low Cut','High Cut'],IR:['Level','Low Cut','High Cut'],MOD:['Rate','Depth','Mix'],DLY:['Time','Feedback','Mix'],RVB:['Decay','Mix','Level'],'FX LOOP':['Send','Return','Mix'],CLONE:['Gain','Level']};
+  let sel=0;
+  moveBlock=(a,b)=>{const o=cur.ord,x=o.indexOf(IDS.indexOf(a)),y=o.indexOf(IDS.indexOf(b));if(x<0||y<0)return;o.splice(y,0,o.splice(x,1)[0]);sel=IDS.indexOf(a);keep();draw()};
   const IDS=['A1','A2','A3','A4','A5','A6','B1','B2','B3','B4','B5','B6'];
   let db={slot:0,p:{}};try{db=JSON.parse(store.get(key))||db}catch(e){}
   const fresh=()=>({nome:'',s:IDS.map(()=>({m:'Vazio',on:false})),q:[50,50,50],vol:50,exp:0,scene:0});
@@ -1187,13 +1190,22 @@ function ampero(model){
   function draw(){
     const box=$('preset');box.textContent='';
     const nome=el('input');nome.placeholder='Nome do patch (só neste app)';nome.value=cur.nome;nome.onchange=()=>{cur.nome=nome.value;keep();paintDial()};
-    const sig=el('div',undefined,'sig');
-    IDS.forEach((id,i)=>{const s=cur.s[i],node=el('div',undefined,'node'+(s.on?'':' off')),name=el('div',undefined,'name'),m=el('select');
-      node.style.setProperty('--c',COR[s.m]);m.setAttribute('aria-label','Módulo do slot '+id);
-      for(const k in COR)m.append(el('option',k));m.value=s.m;m.onchange=()=>{s.m=m.value;keep();draw()};
-      name.append(el('b',id),m);if(s.ajuste)name.append(el('span',s.ajuste));
+    const ord=Array.isArray(cur.ord)&&cur.ord.length===12?cur.ord:(cur.ord=IDS.map((_,i)=>i));
+    const sig=el('div',undefined,'sig');sig.append(el('span','Guitarra','jack'));
+    ord.forEach(i=>{const id=IDS[i],s=cur.s[i],node=el('div',undefined,'node'+(s.on?'':' off')+(sel===i?' sel':''));
+      node.dataset.block=id;node.style.setProperty('--c',COR[s.m]);
+      const pick=btn('',()=>{sel=i;draw()},'name');pick.append(el('b',id),el('span',s.fx?s.m+' · '+s.fx:s.m));
       const pw=btn(s.on?'Ligado':'Desligado',()=>{s.on=!s.on;send([0xB0,48+i,s.on?127:0]);keep();draw()},'pw'+(s.on?' lit':''));
-      pw.setAttribute('aria-label','Ligar ou desligar '+id);pw.setAttribute('aria-pressed',s.on);node.append(name,pw);sig.append(node)});
+      pw.setAttribute('aria-label','Ligar ou desligar '+id);pw.setAttribute('aria-pressed',s.on);
+      node.append(el('div','••••','grip'),pick,pw);dragPedal(node,id);sig.append(node)});
+    sig.append(el('span','Saída','jack'));
+    const b=cur.s[sel],bloco=el('div',undefined,'blk'),m=el('select'),fx=el('input'),bk=el('div',undefined,'ctls');
+    for(const k in COR)m.append(el('option',k));m.value=b.m;m.setAttribute('aria-label','Módulo');
+    m.onchange=()=>{b.m=m.value;b.fx='';b.k=[];b.ajuste='';keep();draw()};
+    fx.placeholder='Nome do efeito na pedaleira';fx.value=b.fx||'';fx.onchange=()=>{b.fx=fx.value.slice(0,30);keep();draw()};
+    (PAR[b.m]||[]).forEach((t,n)=>bk.append(control('BB',t[0]+'\u200b'+t.slice(1),(b.k||=[])[n]??50,v=>{b.k[n]=v;keep()},false)));
+    bloco.append(el('b',IDS[sel]),m,fx,bk);if(b.ajuste)bloco.append(el('p',b.ajuste,'mut'));
+    bloco.append(el('p','Arrastar, módulo, efeito e estes knobs ficam só no app: repita na pedaleira.','mut'));
     const ed=el('div',undefined,'blk'),ks=el('div',undefined,'ctls');
     const knob=(t,v,f)=>ks.append(control('BB',t[0]+'\u200b'+t.slice(1),v,x=>{f(x);keep()},false));
     cur.q.forEach((v,i)=>knob('Rápido '+(i+1),v,x=>{cur.q[i]=x;cc(16+i*2,Math.round(x*1.27))}));
@@ -1203,7 +1215,7 @@ function ampero(model){
     const row=el('div',undefined,'bar');
     for(let i=1;i<=per;i++)row.append(btn('Cena '+i,()=>{cur.scene=i;send([0xB0,25,i]);keep();draw()},cur.scene===i?'pri':''));
     let tun=false;row.append(btn('Tap tempo',()=>send([0xB0,76,127])),btn('Afinador',()=>{tun=!tun;send([0xB0,60,tun?127:0])}));
-    box.append(el('h2',label(db.slot)+' '+cur.nome),nome,row,el('p',cur.dicas||'','mut'),el('p','A tela não lê o estado da pedaleira: mostra o que você ajustou aqui. Os knobs Rápido 1 a 3 seguem os Quick Access Para do patch.','mut'),sig,ed);
+    box.append(el('h2',label(db.slot)+' '+cur.nome),nome,row,el('p',cur.dicas||'','mut'),el('p','A tela não lê o estado da pedaleira: mostra o que você ajustou aqui. Os knobs Rápido 1 a 3 seguem os Quick Access Para do patch.','mut'),sig,bloco,ed);
   }
   draw();paintDial();
   extras(model,()=>cur,t=>{cur=JSON.parse(JSON.stringify(t));keep();cur.s.forEach((x,i)=>send([0xB0,48+i,x.on?127:0]));draw();paintDial();return true});
