@@ -1188,7 +1188,7 @@ function ampero(model){
   $('go').onclick=()=>loadPreset(dial);
   const btn=(t,f,cls)=>{const b=el('button',t,cls);b.onclick=f;return b};
   function draw(){
-    const box=$('preset');box.textContent='';
+    const box=$('preset');box.hidden=false;box.textContent='';
     const nome=el('input');nome.placeholder='Nome do patch (só neste app)';nome.value=cur.nome;nome.onchange=()=>{cur.nome=nome.value;keep();paintDial()};
     const ord=Array.isArray(cur.ord)&&cur.ord.length===12?cur.ord:(cur.ord=IDS.map((_,i)=>i));
     const sig=el('div',undefined,'sig');sig.append(el('span','Guitarra','jack'));
