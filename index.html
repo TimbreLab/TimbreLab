@@ -98,9 +98,9 @@ dialog::backdrop{background:#000b}dialog p{margin:0 0 16px;overflow-wrap:anywher
 .pad .ed{position:absolute;right:2px;top:2px;padding:4px 8px}.pad.on{box-shadow:0 0 0 2px #fff,0 0 22px var(--c)}.pad.add{--c:var(--line)}.pad.off{filter:saturate(.45) brightness(.65)}
 input[type=color]{height:44px;padding:4px}
 </style></head><body><main>
-<h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40" aria-hidden="true" style="vertical-align:-10px;margin-right:10px"><rect width="64" height="64" rx="15" fill="#0e131b"/><g fill="none" stroke="var(--ac,#22e4ff)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M17.5 46.5a20.5 20.5 0 1 1 29 0"/><path d="M19 32h5l4-10 7 20 5-14 2 4h4"/></g><circle cx="32" cy="52" r="3" fill="var(--ac,#22e4ff)"/></svg>Timbre Lab <span class="mut" id="sub">para MK-300 · versão 33</span></h1>
+<h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40" aria-hidden="true" style="vertical-align:-10px;margin-right:10px"><rect width="64" height="64" rx="15" fill="#0e131b"/><g fill="none" stroke="var(--ac,#22e4ff)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M17.5 46.5a20.5 20.5 0 1 1 29 0"/><path d="M19 32h5l4-10 7 20 5-14 2 4h4"/></g><circle cx="32" cy="52" r="3" fill="var(--ac,#22e4ff)"/></svg>Timbre Lab <span class="mut" id="sub">para MK-300 · versão 34</span></h1>
 <p><button id="instalar" class="pri" hidden>Instalar app</button></p>
-<label for="pedal">Modelo da sua pedaleira</label><select id="pedal"><option value="mk300">M-VAVE MK-300</option><option value="bb">M-VAVE Black Box</option><option value="a2">Ampero II</option><option value="a2s">Ampero II Stomp</option><option value="a2g">Ampero II Stage</option></select>
+<label for="pedal">Modelo da sua pedaleira</label><select id="pedal"><option value="mk300">M-VAVE MK-300</option><option value="bb">M-VAVE Black Box</option><option value="a2">Ampero II</option><option value="a2s">Ampero II Stomp</option><option value="a2g">Ampero II Stage</option><option value="tankg">M-VAVE TANK-G (em estudo)</option><option value="tankb">M-VAVE TANK-B (em estudo)</option><option value="tankgv2">M-VAVE TANK-G V2 (em estudo)</option><option value="tankbv2">M-VAVE TANK-B V2 (em estudo)</option></select>
 <p class="mut">Edição em tempo real por USB e Bluetooth. A memória da pedaleira é gravada pelo botão Salvar (USB) ou pelo SAVE físico (Bluetooth).</p>
 <nav><button data-t="con" class="on">Pedaleira</button><button data-t="ia">IA de timbres</button><button data-t="lib">Meus timbres</button><button data-t="cap">Capturas</button><button data-t="midi">Comandos MIDI</button><button data-t="afi">Afinador</button><button data-t="loop">Loop e gravação</button></nav>
 
@@ -1359,7 +1359,7 @@ function draw(){
   box.append(el('p','A Black Box não informa o que está nela: a tela mostra a cópia guardada neste app. Arrastar os blocos muda só a tela.','mut'),only,sig,ed);
 }
 
-$('sub').textContent='para Black Box · versão 33';
+$('sub').textContent='para Black Box · versão 34';
 $('sub').closest('main').querySelector(':scope>p.mut').textContent='Controle por USB ou Bluetooth MIDI (tabela do firmware V22). Use na pedaleira o mesmo canal escolhido aqui. Para gravar, salve pelo botão dela.';
 extras('bb',()=>cur,t=>{const f=fix(t);if(!f)return false;cur={...f,slot:cur.slot};keep();draw();return true});
 const con=$('con');con.querySelector('.card p.mut').textContent='Use Chrome ou Edge e feche o app da M-VAVE antes.';
@@ -1475,6 +1475,44 @@ function drawAB(){const s=$('abs'),r=$('abr');if(!s)return;s.textContent=r.textC
   const t=el('table',undefined,'dif');[['Item','A','B'],...d].forEach((row,i)=>{const tr=el('tr');row.forEach(v=>tr.append(el(i?'td':'th',String(v))));t.append(tr)});r.append(t)}
 renderLib();
 
-const vs=el('p','Timbre Lab · versão 4','mut');vs.style.textAlign='center';document.body.append(vs);
+</script>
+<script>
+/* Gerenciador de dispositivos: um adaptador por pedaleira; só grava nos validados */
+(()=>{
+const ADAPTADORES={
+  bb:{nome:'M-VAVE Black Box',nomes:/black ?box/i,gravar:true,info:''},a2:{nome:'Ampero II',nomes:/(?!)/,gravar:true,info:''},a2s:{nome:'Ampero II Stomp',nomes:/(?!)/,gravar:true,info:''},a2g:{nome:'Ampero II Stage',nomes:/(?!)/,gravar:true,info:''},
+  mk300:{nome:'M-VAVE MK-300',nomes:/mk-?300/i,gravar:true,info:'Todos os recursos atuais do Timbre Lab.'},
+  tankg:{nome:'M-VAVE TANK-G',nomes:/tank[ -]?g(?!.*v2)/i,gravar:false,info:'36 presets. Há protocolo publicado pela comunidade, ainda não implementado nem validado aqui.'},
+  tankb:{nome:'M-VAVE TANK-B',nomes:/tank[ -]?b(?!.*v2)/i,gravar:false,info:'Protocolo ainda não confirmado.'},
+  tankgv2:{nome:'M-VAVE TANK-G V2',nomes:/tank[ -]?g.*v2/i,gravar:false,info:'Protocolo ainda não confirmado.'},
+  tankbv2:{nome:'M-VAVE TANK-B V2',nomes:/tank[ -]?b.*v2/i,gravar:false,info:'Protocolo ainda não confirmado.'}};
+const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let atual=ADAPTADORES[store.get('pedal')]?store.get('pedal'):'mk300';
+const box=document.createElement('div');box.className='card';
+box.innerHTML='<h2>Dispositivo</h2><p id="dinfo" role="status"></p><p class="mut" id="dhist"></p><button id="dlisten">Ouvir a pedaleira (somente leitura)</button> <button id="dsave" disabled>Salvar diagnóstico</button><p class="mut" id="dlog"></p>';
+document.getElementById('st').closest('.card').after(box);
+const q=id=>box.querySelector('#'+id),sel=document.getElementById('pedal');
+function mostra(){const a=ADAPTADORES[atual];sel.value=atual;if(!a.gravar)document.getElementById('st').textContent='Pedaleira ainda não suportada: envio bloqueado.';q('dinfo').textContent=(a.gravar?'Gravação liberada. ':'⚠ Envio bloqueado para proteger a pedaleira: as telas de edição e IA abaixo são da MK-300. ')+a.info;
+  const h=ler('tl-hist',[]);q('dhist').textContent=h.length?'Conectados antes: '+h.join(', '):''}
+function escolher(k){atual=k;store.set('pedal',k);mostra()}
+/* reconhece pelo nome anunciado; portas USB genéricas não informam o modelo */
+function visto(nome){if(!nome)return;const k=Object.keys(ADAPTADORES).find(k=>ADAPTADORES[k].nomes.test(nome));
+  guardar('tl-hist',[nome,...ler('tl-hist',[]).filter(x=>x!==nome)].slice(0,5));if(k)escolher(k);else mostra()}
+const barrar=(proto,fn)=>{const f=proto?.[fn];if(!f)return;proto[fn]=function(...a){const nome=this.name||this.service?.device?.name||'';
+  const outro=Object.values(ADAPTADORES).some(x=>!x.gravar&&x.nomes.test(nome));
+  if(!ADAPTADORES[atual].gravar||outro){const e=new Error('envio bloqueado: '+ADAPTADORES[atual].nome+' ainda não é suportada');q('dlog').textContent=e.message;if(fn==='send')throw e;return Promise.reject(e)}
+  return f.apply(this,a)}};
+barrar(window.MIDIOutput?.prototype,'send');
+for(const fn of['writeValue','writeValueWithResponse','writeValueWithoutResponse'])barrar(window.BluetoothRemoteGATTCharacteristic?.prototype,fn);
+if(navigator.bluetooth){const rd=navigator.bluetooth.requestDevice.bind(navigator.bluetooth);try{navigator.bluetooth.requestDevice=async o=>{const d=await rd(o);visto(d.name);return d}}catch{}}
+/* diagnóstico: apenas escuta, nunca envia */
+let log=[];
+q('dlisten').onclick=async()=>{if(!navigator.requestMIDIAccess)return q('dlog').textContent='Use Chrome ou Edge.';
+  try{const m=await navigator.requestMIDIAccess({sysex:true});log=[{dispositivoEscolhido:ADAPTADORES[atual].nome,entradas:[...m.inputs.values()].map(p=>[p.name,p.manufacturer]),saidas:[...m.outputs.values()].map(p=>p.name)}];
+    for(const p of m.inputs.values()){visto(p.name);p.addEventListener('midimessage',e=>{if(e.data[0]>=0xF8||log.length>2000)return;log.push({porta:p.name,hex:[...e.data].map(b=>b.toString(16).padStart(2,'0')).join(' ')});q('dlog').textContent=(log.length-1)+' mensagens recebidas';});p.open()}
+    q('dsave').disabled=false;q('dlog').textContent=m.inputs.size?'Ouvindo. Troque de preset e mexa nos botões da pedaleira.':'Nenhuma porta MIDI. Confira o cabo.'}catch(e){q('dlog').textContent='Acesso MIDI negado.'}};
+q('dsave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(log,null,1)],{type:'application/json'}));a.download='diagnostico-pedaleira.json';a.click()};
+mostra();
+})();
 </script>
 </body></html>
