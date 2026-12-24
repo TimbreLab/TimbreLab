@@ -1,16 +1,18 @@
 /* editor com +/−, gerenciador de presets e comparador A/B */
 const orig=new Map(),DICAS={Gain:'Quantidade de saturação',Vol:'Volume de saída do bloco',Volume:'Volume do preset',Bass:'Graves',Mid:'Médios',Treble:'Agudos',Presence:'Brilho do amplificador',Level:'Nível de saída',Mix:'Quanto do efeito entra no som',Time:'Tempo das repetições, em ms',Feedback:'Número de repetições',Decay:'Duração do efeito',Depth:'Intensidade da modulação',Speed:'Velocidade da modulação',Thd:'A partir de que volume o bloco age',Sync:'Segue o BPM do preset',Tone:'Claro ou escuro'};
+const control0=control;
 control=function(block,name,val,onChange,disabled){
   const{lo,hi,step}=range(block,name,val),m=live?.chain.find(s=>s.block===block)?.model,key=[liveNum,block,m,name].join('|');
   if(!orig.has(key))orig.set(key,val);const o=orig.get(key);
-  const w=el('div',undefined,'ctl ex'),r=el('input'),out=el('output'),was=el('small',undefined,'mut'),back=el('button','Restaurar');
-  w.title=DICAS[name]||name+' ('+block+')';r.type='range';r.min=lo;r.max=hi;r.step=step;r.value=val;r.disabled=disabled;r.setAttribute('aria-label',name);
-  const paint=()=>{const v=+r.value;out.textContent=shown(name,v);was.textContent='Original: '+shown(name,o);back.disabled=disabled||v===o};
-  const set=v=>{r.value=Math.min(hi,Math.max(lo,v));paint();onChange(+r.value)};
-  r.oninput=()=>set(+r.value);back.onclick=()=>set(o);
-  const b=(t,d)=>{const x=el('button',t);x.disabled=disabled;x.setAttribute('aria-label',(d<0?'Diminuir ':'Aumentar ')+name);x.onclick=()=>set(+r.value+d*step);return x};
-  const row=el('div',undefined,'exr');row.append(b('−',-1),r,b('+',1));w.append(el('b',name),out,row,was,back);paint();return w};
-const css=el('style');css.textContent='.ctls .ex{width:100%;max-width:260px}.exr{display:flex;gap:6px;align-items:center}.exr input{flex:1;min-width:0}.lf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.lf>*{width:auto}.dif td,.dif th{padding:4px 8px;border-bottom:1px solid #8884;text-align:left}';document.head.append(css);
+  const w=el('div',undefined,'ex'),was=el('small',undefined,'mut'),back=el('button','Restaurar');let cur=val,knob;
+  w.title=DICAS[name]||name+' ('+block+')';
+  const paint=()=>{was.textContent='Original: '+shown(name,o);back.disabled=disabled||cur===o};
+  const make=()=>control0(block,name,cur,v=>{cur=v;paint();onChange(v)},disabled);
+  const set=v=>{v=Math.min(hi,Math.max(lo,v));if(v===cur)return;cur=v;const n=make();knob.replaceWith(n);knob=n;paint();onChange(v)};
+  const b=(t,d)=>{const x=el('button',t);x.disabled=disabled;x.setAttribute('aria-label',(d<0?'Diminuir ':'Aumentar ')+name);x.onclick=()=>set(cur+d*step);return x};
+  const row=el('div',undefined,'exr');row.append(b('−',-1),b('+',1));back.onclick=()=>set(o);
+  knob=make();w.append(knob,row,was,back);paint();return w};
+const css=el('style');css.textContent='.ex{display:flex;flex-direction:column;align-items:center;gap:4px}.exr{display:flex;gap:6px}.lf{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.lf>*{width:auto}.dif td,.dif th{padding:4px 8px;border-bottom:1px solid #8884;text-align:left}';document.head.append(css);
 for(const fn of['loadPreset','openPreset']){const f=window[fn];window[fn]=(...a)=>{orig.clear();return f(...a)}}
 const render0=render;render=()=>{render0();const on=live.chain.filter(s=>s.on&&s.block!=='VOL').map(s=>s.block);$('preset').querySelector('.sig')?.before(el('p','Ligados: '+(on.join(' → ')||'nenhum'),'mut'))};
 
